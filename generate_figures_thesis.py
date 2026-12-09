@@ -483,8 +483,8 @@ def _aspect(fig, ax):
     return (h_in / (y1 - y0)) / (w_in / (x1 - x0))
 
 
-def overview():
-    """Fig. 1: (a) AutoPMoB の 4 段階と本研究の段階、(b) 本研究の入出力（CSTR の 3 式）.
+def overview(out_dir=None):
+    """Fig. 1: (a) AutoPMoB の 4 段階と本研究の段階、(b) 本研究の入出力（CSTR の 3 式）。out_dir：書き出し先（既定は修論の図）.
 
     2026-10-12: 「closed」「degrees of freedom 0」をやめた（自由度＝変数の数 − 式の数。この例は 10 − 3 = 7 で入力 7 個に等しい）。
     """
@@ -594,9 +594,10 @@ def overview():
     ax_b.text((dx0 + dw + 3.5 + sx0) / 2, ym + 4.5, "rank and select\nas a set", ha="center",
               va="bottom", fontsize=6.8, color="#5f6368", linespacing=1.1)
 
+    out = Path(out_dir) if out_dir else FIG
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"fig_autopmob_overview.{ext}", dpi=200, bbox_inches="tight")
-    print(f"saved {FIG / 'fig_autopmob_overview'}.png/.pdf")
+        fig.savefig(out / f"fig_autopmob_overview.{ext}", dpi=200, bbox_inches="tight")
+    print(f"saved {out / 'fig_autopmob_overview'}.png/.pdf")
     return fig
 
 

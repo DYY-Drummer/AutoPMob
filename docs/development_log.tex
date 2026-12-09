@@ -358,6 +358,10 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-09(3)（図 1 のテストが、修論の図を書き直さないようにした）：
+    本人の指示「テストが図を書き直さないように直して」に対応した。\texttt{tests/test\_fig\_overview.py} は \texttt{overview()} を呼ぶたびに、修論の図（\texttt{thesis/master\_thesis/figures/fig\_autopmob\_overview.pdf} と \texttt{.png}）を書き直していた。PDF には作成日時が入るので中身が毎回変わり、論文の側の写しと食い違って論文の点検が落ちていた。
+    \textbf{直したこと}：\texttt{overview()} に、ほかの図の関数と同じ引数 \texttt{out\_dir}（書き出し先。既定は修論の図のフォルダー）を足し、テストは一時フォルダーに書き出すようにした。修論の図のファイルの中身と更新時刻が変わらないことを確かめるテストを先に書いた。
+    \textbf{確認}：全テストは 887 passed、3 skipped。実行の後も、git が追っている図のファイルに変更はなく、論文の点検は合格。(2) の項の「残っていること」（全テストの後に \texttt{git checkout} で戻す）は、これで要らなくなった。
   \item 2026-12-09(2)（論文と修論：図 1(b) のクエリの例文から「濃度」を削った）：
     本人の指示「図 1(b) のクエリの例文も『濃度』を削って」に対応した（本文の CSTR の例は、同じ日に加納先生の指摘で直してある）。図 1(b) のクエリの説明文を「concentration dynamics of a CSTR with a first-order reaction」から「dynamics of a CSTR with a first-order reaction」にした（\texttt{generate\_figures\_thesis.py} の \texttt{overview()}）。入力と出力（$C_A$）は変えていない。修論の図を作り直し、論文の図に写した。
     \textbf{テスト}：\texttt{tests/test\_fig\_overview.py} に、例文が新しい文であり「concentration dynamics」を含まないことを確かめるテストを先に書いた。このファイルで前から失敗していた 1 件は、図の文言を「Given the inputs, the 3 equations determine …」に変えたときにテストの側が「degrees of freedom」のまま残っていたためで、今の文言に合わせた。
