@@ -5,8 +5,8 @@
 \section{Hyperparameters}\label{app:hyper}
 
 Table~\ref{tab:hyper} lists the hyperparameters of the methods, all fixed before training, together
-with the other settings of the experiments. \secref{sec:compared} explains which of them the
-validation cases chose.
+with the other settings of the experiments. \secref{sec:compared} and \secref{sec:hyper} explain
+which of them the validation cases chose.
 
 \begin{table}[htbp]\centering
 \caption{Hyperparameters and other settings of the methods (identical across settings and splits).}
@@ -79,7 +79,7 @@ Weights $(w_{\mathrm{t}}, w_{\mathrm{v}})$ & Recall@20 & Recall@20 & MAP & & Rec
 Table~\ref{tab:stage1grid} lists \ours{} (static reranking) for each combination of
 first-stage weights and choice of incorrect candidates. $N_1$ is, for each weight pair, the number
 of candidates that holds every ground-truth equation of the training and validation cases
-(\secref{sec:compared}). Hard negatives beat random ones in validation Recall@20 for every
+(\secref{sec:hyper}). Hard negatives beat random ones in validation Recall@20 for every
 weight pair in both settings. With hard negatives, the weights differ little: the validation
 Recall@20 is \ValRecAMin{} to \ValRecAMax{} in Setting~A and \ValRecBMin{} to \ValRecBMax{} in
 Setting~B. Only the pair $(\WText, \WVar)$ gave $N_1 = \NOne$ in every split and admitted every

@@ -1,10 +1,11 @@
 \section{Introduction}\label{sec:intro}
 
+\subsection{Physical model building and the need for automation}\label{sec:background}
+
 Physical models, systems of equations that describe how the material, energy, and momentum of a
-process change, underpin the process industry. Process design sizes equipment on them, process
-control tunes controllers on them, and a digital twin keeps such a model in step with the running
-plant \citep{DigitalTwin}. Tools such as MATLAB/Simulink \citep{simulink} and Aspen Plus
-\citep{aspen} let an engineer assemble a model quickly, but only for the unit operations and
+process change, underpin the process industry: equipment design, control system design, and digital
+twins \citep{DigitalTwin} all rest on them. Tools such as MATLAB/Simulink \citep{simulink} and Aspen
+Plus \citep{aspen} let an engineer assemble a model quickly, but only for the unit operations and
 phenomena that their libraries cover. For a process outside those libraries, the engineer surveys
 papers, textbooks, and handbooks, collects the equations scattered across them, and refines a
 prototype model by trial and error. Modeling a new process is therefore slow, and it depends on the
@@ -14,10 +15,16 @@ To free engineers from this work, an automated physical model builder, AutoPMoB,
 \citep{AutoPMoBCSTR,AutoPMoBProto}. As Fig.~\ref{fig:overview}(a) shows, AutoPMoB collects
 documents about a target process, extracts equations, variables, and experimental data from them,
 judges which extracted items are equivalent across documents, and reorganizes the equivalent items
-into the desired model. Its component technologies extract variable symbols and their definitions
-\citep{VARAT,Nagayama}, judge whether two variable definitions refer to the same quantity
-\citep{ProcessBERT}, judge whether two equation systems are equivalent \citep{DAEEquiv}, and
-combine given equations into models that meet predefined requirements \citep{CombineEq}.
+into the desired model. Component technologies exist for each step. For extraction, an annotation
+tool and an algorithm collect variable symbols from engineering documents \citep{VARAT}, and
+template sentences augment the data for extracting variable definitions \citep{Nagayama}. For
+equivalence judgment, ProcessBERT, a language model pre-trained on a chemical-engineering corpus,
+judges whether two variable definitions refer to the same quantity \citep{ProcessBERT}, and a
+computer-algebra algorithm judges whether two groups of equations are equivalent
+\citep{DAEEquiv,ZhangEquiv}. For the model-building step itself, \citet{KatoESCAPE} proposed an
+algorithm that builds a model from extracted equations, and \citet{CombineEq} formulated model
+building as the combination of extracted equations into models that satisfy four predefined
+requirements and proposed an algorithm that finds every such model.
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=0.98\linewidth]{figures/fig_autopmob_overview.pdf}
@@ -33,24 +40,87 @@ $k$, one equation each.}
 \label{fig:overview}
 \end{figure}
 
-This study addresses the step that precedes the combination: given a description of the desired
-model together with its input and output variables, present the equations likely to serve in the
-model, drawn from a large equation database built from many documents
-(Fig.~\ref{fig:overview}(b)). The aim is to present equations that are likely to be usable, not a
-finished model; the engineer assembles and checks the model from them. The step is a retrieval
-problem whose candidates depend on one another. A physical model is a set of equations from which
-the output variables can be computed once the input variables are given, so an equation that
-contains a variable other than the inputs and outputs is useful only together with an equation that
-determines that variable. The concentration dynamics of a continuous stirred-tank reactor, for
-example, need three equations: the mass-balance ordinary differential equation for the
-concentration, the reaction-rate equation $r_A = k C_A$, and the Arrhenius equation
-$k = A\exp(-E/RT)$ for the rate constant. The differential equation alone leaves the rate $r_A$
-undetermined, the rate equation alone leaves the rate constant $k$ undetermined, and only the three
-together determine the concentration from the inputs. A method that scores each equation by its
-similarity to the description cannot see these dependencies. Retrieval must therefore evaluate
-candidate equations as a set, not one by one.
+This study addresses the step that precedes the combination, which we call equation-set retrieval:
+given a description of the desired model and its input and output variables, present the
+equations likely to serve in the model, drawn from a large equation database built from many
+documents (Fig.~\ref{fig:overview}(b)). The aim is to present equations that are likely to be
+usable, not a finished model; the engineer assembles and checks the model from them.
 
-We propose \ours{} (two-stage retrieval with attribute-conditioned evaluation). The first stage
+\subsection{Existing methods and their limitations}\label{sec:related}
+
+Equation-set retrieval is a retrieval problem whose candidates depend on one another. A physical
+model is a set of equations from which the output variables can be computed once the input
+variables are given, so an equation that contains a variable other than the inputs and outputs is
+useful only together with an equation that determines that variable. A dynamic model of a
+continuous stirred-tank reactor, for example, needs three equations: the mass-balance ordinary
+differential equation for the concentration, the reaction-rate equation $r_A = k C_A$, and the
+Arrhenius equation $k = A\exp(-E/RT)$ for the rate constant. The differential equation alone leaves
+the rate $r_A$ undetermined, the rate equation alone leaves the rate constant $k$ undetermined, and
+only the three together determine the concentration from the inputs. A method must therefore
+evaluate candidate equations as a set, not one by one. We review four groups of existing methods
+against this need: information retrieval, equation discovery from numerical data, generation by
+large language models (LLMs), and mathematical information retrieval.
+
+\paragraph{Information retrieval and reranking} Classical information retrieval ranks the items of
+a collection by their relevance to a query \citep{Manning}: term-weighting schemes such as TF-IDF
+score lexical overlap \citep{Salton}, BM25 refines such scores \citep{BM25}, and latent semantic
+analysis absorbs vocabulary mismatch in a low-dimensional space \citep{LSA}. Modern systems add a
+second stage, in which a learned model, today typically a pretrained language model, reranks the
+candidates of a fast first-stage retriever \citep{BERT,BERTrerank}, and dense retrievers perform
+the first stage with learned embeddings \citep{DPR}. Our method inherits this retrieve-then-rerank
+design and trains its reranker with a pairwise ranking loss \citep{LTR}. These methods score each
+item independently of the other retrieved items. The best-known departure, maximal marginal
+relevance, penalizes a candidate for resembling the items already selected and thereby diversifies
+the result list \citep{MMR}. Our task needs the opposite relation: a good candidate should connect
+to the equations already selected, by sharing their variables, and supply the query variables they
+still miss. Where maximal marginal relevance treats overlap as redundancy, equation-set retrieval
+treats shared variables as the links that make the equations a system.
+
+\paragraph{Equation discovery from numerical data} Symbolic regression searches for an equation
+that fits numerical data, determining its form as well as its coefficients \citep{AIFeynman}.
+\citet{SchmidtLipson} distilled conservation laws from motion-tracking data without prior knowledge
+of physics, sparse identification of nonlinear dynamics keeps the fewest terms of the governing
+equations that represent the data \citep{SINDy}, and ALAMO learns algebraic surrogate models that
+are as accurate and as simple as possible from few simulations or experiments \citep{ALAMO}. The
+difficulty lies in the search: the candidate forms span a large combinatorial space, and
+methods that learn from data alone leave unused the knowledge that scientists rely on. LLM-SR
+brings that knowledge in by letting an LLM propose equation skeletons, whose parameters an
+optimizer fits to the data \citep{LLMSR}. This study differs in where its equations come from: it
+selects equations collected from the literature, so it needs no data measured on the target
+process, and it reads context, which numbers do not carry. The two approaches can work
+together, because the retrieved equations, with their coefficients left free, can serve as
+candidate skeletons for symbolic regression.
+
+\paragraph{Generation by large language models} LLMs generate domain knowledge directly from a
+prompt \citep{GPT3}, so asking an LLM to write out the equations of the desired model is a natural
+alternative to retrieving them. Generation, however, carries no provenance: LLMs produce fluent
+output that no source supports \citep{Hallucination}, and a user cannot trace a generated equation
+to a source to check it. The check matters for physical models, whose equations are solved as one
+system, so that a single wrong equation can corrupt every variable connected to it. An LLM can
+instead select equations from a database, which keeps the link to the sources. The whole database
+must then fit the input limit of the model, every query pays for reading it, and the answers vary
+between runs; \secref{sec:llmresults} compares \ours{} with LLMs used in this way.
+
+\paragraph{Mathematical information retrieval} This field searches for formulas with queries that
+contain text, formulas, or both \citep{MathSurvey}. Its methods compare
+formulas as strings of symbols, as operator trees whose paths are matched \citep{Approach0}, or as
+embeddings of those trees \citep{TangentCFT}. For this study such methods are components, not
+rivals: our second stage also compares equations, but it reads only the sets of variables that
+they contain. Shared tasks such as NTCIR-12 MathIR \citep{NTCIR12} and ARQMath \citep{ARQMath}
+retrieve single formulas ranked by similarity to the query. Our method presents equations meant to
+be used together, so the value of one equation depends on the equations presented with it, and we
+found no formula-search benchmark that imposes this joint condition.
+
+\subsection{Purpose, approach, and contributions}\label{sec:purpose}
+
+The purpose of this study is to develop a method for equation-set retrieval that judges each
+candidate by its relation to other equations as well as by its relevance to the query. Each
+existing group falls short of it in one respect: retrieval methods score each item on its own or
+penalize overlap among the items, equation discovery needs data measured on the target process,
+generation by LLMs leaves no link to a source, and formula search returns single formulas.
+
+We propose \ours{}, which stands for two-stage equation retrieval with attribute-conditioned
+evaluation. The first stage
 ranks the whole database by a mixture of text similarity and variable overlap and keeps the top
 candidates. The second stage evaluates each candidate again, conditioned on three attributes of an
 equation: its variable set, its domain label, and its text. A multilayer perceptron reads ten
@@ -60,8 +130,8 @@ candidate supplies query variables that the reference set still lacks, whether i
 with the set, and whether it carries the same domain label. A learned greedy variant builds the
 ranking one equation at a time and compares each candidate with the equations already selected.
 
-To evaluate the method, we built a database of \NEq{} equations: \NEqPdf{} that a large language
-model (LLM) extracted from \NPdf{} PDF files of papers, textbooks, and reports, and \NEqRef{} that
+To evaluate the method, we built a database of \NEq{} equations: \NEqPdf{} that an LLM
+extracted from \NPdf{} PDF files of papers, textbooks, and reports, and \NEqRef{} that
 it generated to cover textbook fundamentals. We also built \NCases{} cases, each a query with a
 ground-truth equation set that meets the input--output and degree-of-freedom requirements of
 \citet{CombineEq}. We split the cases by source into training,
@@ -91,3 +161,8 @@ The contributions of this study are fourfold:
   \item a comparison with LLMs that read the whole database, which identifies the strengths and
     weaknesses of the two approaches in accuracy, cost, and repeatability.
 \end{enumerate}
+
+\secref{sec:methods} formulates the
+problem and describes the compared methods and \ours; \secref{sec:experiments} describes the
+database, the cases, and the experimental settings; \secref{sec:results} reports and discusses the
+results; and \secref{sec:conclusion} summarizes the study with its limitations and future work.

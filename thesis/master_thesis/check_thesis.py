@@ -6,6 +6,7 @@
 調べること
 - 本文（1 章から結論の終わりまで。ページ番号は 1 から）が BODY_PAGE_LIMIT ページ以下であること
 - 解決していない参照と引用がないこと
+- 著者名で引く引用（citet）が、著者名なしで「(author?)」と印刷されていないこと
 - 論文の本文の節（Abstract から Conclusion まで）を、同じ順にすべて読み込んでいること
 
 使い方: 先に thesis/master_thesis で latexmk main.tex を実行してから、python3 thesis/master_thesis/check_thesis.py
@@ -36,6 +37,11 @@ def unresolved(log: str) -> list:
     return sorted(set(re.findall(r"Warning: (?:Reference|Citation) `([^']+)' on page \d+ undefined", log)))
 
 
+def authorless(log: str) -> list:
+    """main.log にある、著者名を印刷できなかった引用の名前（文献一覧のスタイルが著者名を渡さないと「(author?)」になる）."""
+    return sorted(set(re.findall(r"Warning: Author undefined for citation`([^']+)'", log)))
+
+
 def paper_sections(tex: str) -> list:
     """読み込んでいる論文の節（sections/ の下のファイル）の名前を、読み込む順に。コメントの行は数えない."""
     lines = [ln for ln in tex.splitlines() if not ln.lstrip().startswith("%")]
@@ -49,8 +55,11 @@ def check(thesis: Path = HERE, paper: Path = PAPER, report: list | None = None) 
     report.append(f"main text: {n} pages (limit {BODY_PAGE_LIMIT})")
     if n > BODY_PAGE_LIMIT:
         failures.append(f"the main text has {n} pages, over the limit of {BODY_PAGE_LIMIT}")
-    if names := unresolved((thesis / "main.log").read_text(encoding="utf-8", errors="replace")):
+    log = (thesis / "main.log").read_text(encoding="utf-8", errors="replace")
+    if names := unresolved(log):
         failures.append(f"unresolved references or citations: {', '.join(names)}")
+    if names := authorless(log):
+        failures.append(f"citations printed without their author names: {', '.join(names)}")
     mine = paper_sections((thesis / "main.tex").read_text(encoding="utf-8"))
     theirs = [s for s in paper_sections((paper / "main.tex").read_text(encoding="utf-8")) if s not in PAPER_ONLY]
     if mine != theirs:

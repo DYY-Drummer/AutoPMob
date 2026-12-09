@@ -77,3 +77,23 @@ def test_the_thesis_reads_every_section_of_the_paper():
     assert ct.paper_sections(thesis) == [s for s in ct.paper_sections(paper) if s not in ct.PAPER_ONLY]
     assert "\\input{../../paper/cace/appendix}" in thesis
     assert "\\input{../../paper/cace/numbers}" in thesis
+
+
+def test_authorless_lists_citations_whose_author_names_the_bibliography_style_did_not_give():
+    log = "\n".join(["Package natbib Warning: Author undefined for citation`CombineEq' ",
+                     "(natbib)                on page 6 on input line 12.",
+                     "Package natbib Warning: Author undefined for citation`KatoESCAPE' ",
+                     "Package natbib Warning: Author undefined for citation`CombineEq' "])
+    assert ct.authorless(log) == ["CombineEq", "KatoESCAPE"]
+    assert ct.authorless("Output written on main.dvi (100 pages).") == []
+
+
+def test_check_reports_a_citation_printed_without_its_author(tmp_path):
+    thesis, paper = tmp_path / "thesis", tmp_path / "paper"
+    thesis.mkdir(), paper.mkdir()
+    (thesis / "main.aux").write_text("\\newlabel{thesis:endbody}{{5.3}{31}}\n", encoding="utf-8")
+    (thesis / "main.log").write_text("Package natbib Warning: Author undefined for citation`CombineEq' \n", encoding="utf-8")
+    (thesis / "main.tex").write_text("\\input{../../paper/cace/sections/abstract}\n", encoding="utf-8")
+    (paper / "main.tex").write_text("\\input{sections/abstract}\n", encoding="utf-8")
+    failures = ct.check(thesis, paper)
+    assert len(failures) == 1 and "CombineEq" in failures[0] and "author" in failures[0]

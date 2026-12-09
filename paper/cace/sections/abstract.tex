@@ -3,7 +3,7 @@ engineer to collect and assemble equations scattered across documents. We automa
 step of this work: given a description of the desired model and its input and output
 variables, present the equations likely to serve in the model from an equation database built from
 the literature. An equation that contains a variable other than the inputs and outputs is useful
-only with an equation that determines that variable, so we propose \ours{} (two-stage retrieval with
+only with an equation that determines that variable, so we propose \ours{} (two-stage equation retrieval with
 attribute-conditioned evaluation), which judges each candidate by its relation to other equations. The first stage narrows the
 database by text similarity and variable overlap; the second evaluates each candidate with a
 multilayer perceptron that reads ten features of its variable set, domain label, and text. On a database

@@ -1,11 +1,13 @@
 \section{Conclusion}\label{sec:conclusion}
 
+\subsection{Summary}\label{sec:summary}
+
 We formulated one step of automated physical model building as a retrieval problem: given a
 description of the desired model and its input and output variables, present, from a database of
 \NEq{} equations drawn mostly from the literature, the 20 equations most likely to serve in the
 model.
 Because an equation that contains a variable other than the inputs and outputs is useful only
-together with an equation that determines that variable, the proposed two-stage method, \ours{} (two-stage retrieval with attribute-conditioned evaluation), scores each
+together with an equation that determines that variable, the proposed two-stage method, \ours{} (two-stage equation retrieval with attribute-conditioned evaluation), scores each
 candidate by its relation to other equations as well as by its relevance to the query.
 
 On \NCases{} cases split by source, the method raised Recall@20 over a classical retrieval baseline
@@ -19,6 +21,69 @@ query variables. Two LLMs that read the
 whole database without training reached a Recall@20 of \RecAOpus{} and \RecAHaiku; \ours{} beat both in every split. The larger LLM beat the classical baseline and found ground-truth
 equations that share few variables with the query, which \ours{} tends to miss; it cost
 \CostPerCallOpus{} US dollars per query, and its answers varied between runs.
+
+\subsection{Limitations}\label{sec:limitations}
+
+The results are limited in five respects: the data, the matching of variables, the queries, the
+length of the list, and the scope of the evaluation.
+
+\paragraph{Data built by language models and programs} Language models produced parts of the data: they
+extracted the equations, wrote the \NEqRef{} equations of the generated equation sets, picked the ground
+truths of the single-source cases, and wrote the descriptions of the synthesized cases and of part
+of the cross-source cases, whose style may differ from requests written by engineers; a program
+fixed the equations, inputs, and outputs of the synthesized cases. We report no manual verification
+of this data. A language model, Claude Fable~5.2 \citep{ClaudeModels}, judged \NCheckCases{} cases,
+drawn at random in proportion to the sizes of the three families, against four criteria
+(\thesisorpaper{Table~\ref{tab:check}; }{}\ref{app:check}): whether the ground-truth equations describe the model that the description asks
+for (\NCheckOneYes{} cases met it), whether the output variables are the quantities that it asks
+for (\NCheckTwoYes), whether every symbol shared by two or more ground-truth equations denotes one
+quantity (\NCheckThreeYes{} of the \NCheckThreeApplicable{} cases with such a symbol), and whether
+the equations determine the outputs once the inputs are given (\NCheckFourYes). Only \NCheckAllMet{} cases met all four criteria, and none of the \NCheckProgram{}
+cross-source cases that the program built did. The ground truths are therefore sets of equations
+that the requirements of \secref{sec:formulation} admit, not models that an engineer has
+validated, and the reported accuracy measures how well a method recovers such sets.
+
+\ifthesis\movedfloat{tab_check}\fi
+
+\paragraph{Matching variables by symbol}\label{sec:symbols}
+The method matches variables by symbol alone and ignores their definitions. In \NSymbolCases{} of
+the \NCases{} evaluation ground truths, a symbol that appears in two or more ground-truth equations
+carries definitions that differ between them. Most differences are paraphrases, but a language
+model (Claude Opus~5.5) that compared the definitions judged that in \NMeaningCases{} cases an input
+or output symbol denotes different quantities in different equations.
+We report no manual check of these judgments. On a sample of cases, a second language model, which
+had not seen them, agreed with them in \NCheckFlagAgree{} of the \NCheckThreeApplicable{} cases that
+hold a symbol in two or more ground-truth equations (\ref{app:check}).
+Matching by symbol also ties the measured accuracy to the notation of the queries: every case takes
+its input and output variables from the symbols of its ground-truth equations, so the experiments
+cover only queries that share the notation of the ground truth. Because the six variable-overlap
+features decide most of the accuracy (\secref{sec:mechanism}), a query written in another
+notation would lose the evidence on which the method relies. Judging whether two definitions name
+the same quantity \citep{ProcessBERT} is the natural remedy and remains future work.
+
+\paragraph{Queries of the benchmark} The queries share the notation of their ground truths and, in
+\NReqThreeTrivial{} of the \NCases{} cases, list every variable of the ground truth, which makes
+specificity decisive (\secref{sec:mechanism}); only \NWithIntermediate{} cases resemble the example
+of Fig.~\ref{fig:overview}, whose query omits the intermediate variables of the model, and
+the gain need not carry over to such queries (\secref{sec:whybase}).
+
+\paragraph{Fixed length of the list and equations with the same variables} The method presents 20
+equations whatever the query, and its features cannot tell apart equations that hold the same
+variables (\secref{sec:whynot}).
+
+\paragraph{Scope of the evaluation} The evaluation is internal to the database: retrieval cannot
+find an equation that the database lacks, and nobody screened the collected files by hand, so some
+have little to do with physical models. The split keeps the cases assigned to one source together,
+but \ShareSharedEqA\% of the test cases of Setting~A share a ground-truth equation with a training
+case (\secref{sec:split}). On the test cases that share none, \ours{} reached a Recall@20 of
+\RecANoShareProp{} and a MAP@20 of \MapTwANoShareProp{} and stayed above the baseline and both LLMs
+in all 10 splits (\ref{app:overlap}); we did not retrain the reranker without the training cases
+that share an equation with a test case. Among the hyperparameters, we compared no alternative
+values of the reference-set size, the margin, the number of incorrect candidates, the number of
+epochs, or the learning rate. The comparison with LLMs covers two models of one vendor, three runs
+per case, and one way of presenting the database.
+
+\subsection{Future work}\label{sec:future}
 
 Three directions follow. First, the two approaches should be combined, for example by letting an
 LLM rerank or extend the candidates of \ours{}. Second, the method should judge whether

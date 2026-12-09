@@ -23,8 +23,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BODY = ["abstract", "introduction", "related", "formulation", "method", "dataset", "setup", "results",
-        "discussion", "conclusion"]
+BODY = ["abstract", "introduction", "methods", "experiments", "results", "conclusion"]
 MAIN_TEXT_WORDS = (8500, 10700)   # Abstract to Conclusion. The design document aims at about 9,300 words and allows
                                   # +-15%; the upper bound was 10,000 until 2026-11-17, when the discussion gained
                                   # three subsections at the supervisor's direction

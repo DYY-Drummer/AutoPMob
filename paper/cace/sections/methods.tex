@@ -1,0 +1,258 @@
+\section{Problem formulation and methods}\label{sec:methods}
+
+We first formulate the problem (\secref{sec:formulation}). We then describe the methods with which
+we compare, a classical retrieval baseline and LLMs that select from the whole database
+(\secref{sec:compared}), and \ours, which reranks the equations that the score of the baseline
+retrieves (\secref{sec:method}).
+
+\subsection{Problem formulation}\label{sec:formulation}
+
+The problem is to rank the equations of a database for a query so that the equations needed for the
+desired model come first.
+
+A physical model is here a set of equations from which the output variables can be computed once
+the input variables are given. \citet{CombineEq} formulated model building from documents as the
+combination of extracted equations and defined four requirements that the equation set $S$ of a
+desired model must meet. Let $\mathcal{I}$ and $\mathcal{O}$ be the input and output variables, and
+let $V(S)$ be the variables that appear in the equations of $S$.
+\begin{enumerate}
+  \item Input--output completeness: every input and output variable appears in $S$, that is,
+    $\mathcal{I} \cup \mathcal{O} \subseteq V(S)$.
+  \item Degree-of-freedom consistency: the degrees of freedom of $S$, the number of variables minus
+    the number of equations \citep{Seborg},
+    \begin{equation}
+      N_{\mathrm{DoF}}(S) = |V(S)| - |S| ,
+      \label{eq:dof}
+    \end{equation}
+    equal the number of input variables. Under requirement~1 this is equivalent to
+    $|V(S) \setminus \mathcal{I}| = |S|$: once the inputs are given, $S$ has exactly as many
+    unknown variables as equations.
+  \item Solvability: every variable other than the input and output variables appears in at least
+    two equations of $S$.
+  \item Unique constant equations: each variable that represents a constant is defined by a single
+    equation that sets it to that constant.
+\end{enumerate}
+The four requirements are necessary conditions; a set that meets them need not serve as a model.
+
+The combination method of \citet{CombineEq} takes a given set of equations with their variables and
+returns every combination that meets the requirements. This study addresses the step before it:
+from a large database built from many documents, choose the equations needed to build the desired
+model. \ours{} can therefore sit upstream of the combination method. Unlike that method, it also
+takes a description of the desired model, reads a context text for each equation, and ranks the
+equations that the description asks for above the rest. Finding the equations that concern the
+requested model does not by itself require context: in our benchmark, whose queries take their
+variables from the symbols of the ground-truth equations, variable overlap decides most of the
+ranking (\secref{sec:mechanism}). Context is needed where variables cannot decide, as when several
+combinations meet the requirements and only the description tells which one the user wants, and
+this study does not show that it helps there.
+
+A query is a triple $q = (c, \mathcal{I}, \mathcal{O})$, where the description $c$ states the
+desired model in natural language and $\mathcal{I}$ and $\mathcal{O}$ list the symbols of the input
+and output variables; we write $\mathcal{Q} = \mathcal{I} \cup \mathcal{O}$ for the query
+variables. The database $\mathcal{E} = \{e_1, \dots, e_N\}$ stores five items for each equation
+$e_j$: its \LaTeX{} expression; its variable set $V(e_j)$, with a text that defines each symbol; a
+context text that explains the physical meaning of the equation from the passage around it; its
+source; and a domain label $\mathrm{dom}(e_j)$, a free-text name of the field or process
+(\secref{sec:db}). Two variables are the same only when their symbols match exactly, both
+between the query and an equation and between two equations. The method normalizes no notation, so
+$C_A$ and $C_A(t)$ are different variables, and it does not read the definitions: two variables
+with the same symbol count as one even when their definitions differ.
+
+The method outputs a ranking of the database. It places the equations most likely to be needed for
+the desired model at the top and presents the top 20; the engineer assembles and checks the model
+from them.
+
+To evaluate the method, each case of the benchmark (\secref{sec:cases}) designates one ground-truth
+set $\mathcal{R}_q \subset \mathcal{E}$, the equations of the requested model,
+and we write $K = |\mathcal{R}_q|$ for their number. Every equation of the database carries an
+identifier. A presented equation is correct when its identifier belongs to $\mathcal{R}_q$ and
+incorrect otherwise; we judge no equivalence between equations.
+
+\subsection{Compared methods}\label{sec:compared}
+
+We compare \ours{} with a classical information-retrieval baseline, two variants of the
+baseline with stronger text scorers, and two LLMs. Table~\ref{tab:inputs} lists the information each
+method uses.
+
+\begin{table}[tbp]
+\centering
+\caption{Information used by each method. The baseline includes its variants with BM25 and E5.}
+\label{tab:inputs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.44\linewidth}ccc}
+\toprule
+Information & \ours{} & Baseline & LLMs \\
+\midrule
+Query (description, input and output variables) & yes & yes & yes \\
+Expression and domain label of each equation & yes & yes & yes \\
+Variable symbols of each equation, as a list & yes & yes & no \\
+Context text of each equation & yes & yes & no \\
+Source of each equation & no & no & no \\
+Cases with known ground truth & training, validation & validation & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Classical baseline} The baseline ranks the whole database by a score that mixes one text
+term and one variable term,
+\begin{equation}
+  s_1(q, e_j) = w_{\mathrm{t}} \cos\!\big(\mathrm{tfidf}(c), \mathrm{tfidf}(t_j)\big)
+              + w_{\mathrm{v}} \, J\!\big(\mathcal{Q}, V(e_j)\big) ,
+  \label{eq:stage1}
+\end{equation}
+where $t_j$ joins the context text, the expression, and the domain label of equation $e_j$. The
+first term, the text similarity, compares the description with this text through
+term-frequency--inverse-document-frequency (TF-IDF) vectors \citep{Salton} over word unigrams and
+bigrams. The second term, the variable overlap, is the Jaccard similarity
+$J(A, B) = |A \cap B| / |A \cup B|$ between the query variables and the variables of the equation.
+Ranking a collection by such a score is a classical information-retrieval method \citep{Manning};
+the baseline uses no learned model. Its weights decide how
+well it ranks, so we compare \NBasePairs{} weight pairs $(w_{\mathrm{t}}, w_{\mathrm{v}})$ from
+$\BasePairFirst$ to $\BasePairLast$ and, in each split, evaluate on the test cases the pair with the highest Recall@20 on
+the validation cases (\secref{sec:split}, \ref{app:weights}). Two variants test whether stronger text evidence alone
+would close the gap to \ours{}. The first replaces the TF-IDF cosine with BM25
+\citep{BM25}; the second replaces it with the cosine between dense embeddings of the description
+and of each equation text from the sentence encoder E5 \citep{E5}. Both rescale the text score to
+$[0, 1]$ over the database for every query, choose their weights on the validation cases in the
+same way, and train nothing.
+
+\paragraph{LLMs} An LLM receives the whole database and the query of one test case and returns the
+identifiers of 20 equations for the desired model, from the most to the least likely. It sees no
+solved case (zero-shot). Each equation reaches it only as its identifier, its expression, and its
+domain label: the prompt with the database holds \NDbTokens{} tokens, and adding the variable
+definitions and the context texts would exceed the input limit of one million tokens. We withhold
+the sources, shuffle the order of the equations, and renumber their identifiers, because \ours{} does not read the sources and the synthesized ground truths prefer equations of one
+source, so the sources would give the LLMs alone a clue to the answer. The prompt states the first
+three requirements of \secref{sec:formulation} (\ref{app:prompts}). The models are Claude
+Opus~5.5 and Claude Haiku~5.5 \citep{ClaudeModels}, a large and a small model of one vendor, both
+with the reasoning effort set to high. An LLM sees no training case, so its input for a case does
+not depend on the split (\secref{sec:split}); we therefore ask it three times per case, independently, and use the mean
+of the three answers in every split in which the case is a test case. The splits of the two
+settings hold \NTestDistinct{} distinct test cases, so each model answered \NCalls{} calls.
+
+\subsection{\ours{}: the proposed two-stage method}\label{sec:method}
+
+\ours{} works in two stages. The first stage scores every equation of the database on its own
+and keeps the best as candidates. The second stage evaluates the candidates again with a learned
+model and reranks them. The evaluation is conditioned on three attributes of an equation, its
+variable set, its domain label, and its text, and it compares each candidate with other equations.
+
+\subsubsection{Stage 1: candidate retrieval}\label{sec:stage1}
+
+The first stage scores every equation of the database with $s_1$ of Eq.~\eqref{eq:stage1}, the
+score of the baseline, and keeps the $N_1$ equations with the highest score as the candidate set
+$C_q$. The second stage reranks only the candidates, so the fraction of ground-truth equations
+among them, the candidate coverage, bounds what the second stage can achieve. We set $N_1$ so large
+that every ground-truth equation enters the candidates (\secref{sec:hyper}).
+
+\subsubsection{Stage 2: attribute-conditioned evaluation}\label{sec:stage2}
+
+The second stage evaluates each candidate by its three attributes and against the equations already
+at hand. Table~\ref{tab:features} lists its ten features. Seven compare the query with a single
+equation: two read its text and measure the topical closeness of the description ($f_1$, $f_3$),
+one matches its domain label against the description ($f_7$), and four measure how its variable set
+relates to the query variables ($f_2$, $f_4$, $f_5$, $f_6$). The other three are the set-aware features that this
+study introduces. They compare the candidate with a reference set $R$: the top $m$ equations of
+Stage~1 in static reranking, and the equations already selected in sequential selection
+(\secref{sec:seq}). A candidate that belongs to $R$ is compared with $R$ without itself.
+
+Complementarity $g_{\mathrm{Comp}}$ asks what the candidate adds: the fraction of query variables
+that appear in the candidate but in no equation of the reference set. Coherence $g_{\mathrm{Coh}}$
+asks whether the candidate connects to the reference set: the fraction of its variables shared
+with the set. Domain agreement $g_{\mathrm{Dom}}$ asks whether the candidate comes from the same
+topic: the fraction of reference equations whose domain label equals the candidate's. The first
+two encode how equations determine one another's variables, and the third encodes topical
+consistency.
+
+\begin{table}[tbp]
+\centering
+\caption{Features of the reranker. $\mathcal{Q} = \mathcal{I} \cup \mathcal{O}$ is the set of query
+variables, $t_j$ the text of equation $e_j$, $R$ the reference set, and
+$V(R) = \bigcup_{e \in R} V(e)$. The group marks whether a feature reads variable overlap or
+topical closeness.}
+\label{tab:features}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Feature & Definition & Group \\
+\midrule
+$f_1$ & Text similarity     & $\cos(\mathrm{tfidf}(c), \mathrm{tfidf}(t_j))$ & topic \\
+$f_2$ & I/O Jaccard         & $J(\mathcal{Q}, V(e_j))$ & variable \\
+$f_3$ & Latent similarity   & $\cos(\mathrm{svd}(c, \mathcal{Q}), \mathrm{svd}(t_j))$ & topic \\
+$f_4$ & Input coverage      & $|\mathcal{I} \cap V(e_j)| / |\mathcal{I}|$ & variable \\
+$f_5$ & Output coverage     & $|\mathcal{O} \cap V(e_j)| / |\mathcal{O}|$ & variable \\
+$f_6$ & Specificity         & $|\mathcal{Q} \cap V(e_j)| / |V(e_j)|$ & variable \\
+$f_7$ & Domain match        & $1$ if $\mathrm{dom}(e_j)$ occurs in $c$ or $c$ in $\mathrm{dom}(e_j)$ & topic \\
+\midrule
+$g_{\mathrm{Comp}}$ & Complementarity  & $|(V(e_j) \cap \mathcal{Q}) \setminus V(R)| / |\mathcal{Q}|$ & variable \\
+$g_{\mathrm{Coh}}$  & Coherence        & $|V(e_j) \cap V(R)| / |V(e_j)|$ & variable \\
+$g_{\mathrm{Dom}}$  & Domain agreement & $|\{e \in R : \mathrm{dom}(e) = \mathrm{dom}(e_j)\}| / |R|$ & topic \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The latent similarity $f_3$ applies latent semantic analysis \citep{LSA}: a truncated
+singular-value decomposition factorizes the TF-IDF matrix of all equation texts into \SvdDim{}
+dimensions, the query is projected into the same space, and $f_3$ is the cosine similarity there.
+The similarity grows when two texts contain words that appear in similar texts, even without shared
+words. Unlike $f_1$, the query text of $f_3$ also lists the input and output variable symbols.
+
+A multilayer perceptron (MLP) with two hidden layers of \Hidden{} units maps the ten features
+$x(q, e)$ of a candidate to a score $f(x(q, e))$. We train it with a pairwise ranking loss
+\citep{LTR} that asks every correct candidate to outscore the incorrect candidates of the same case
+by at least a margin $\gamma$. For a training case $q$, a ground-truth equation
+$e^{+} \in \mathcal{R}_q \cap C_q$, and an incorrect candidate
+$e^{-} \in C_q \setminus \mathcal{R}_q$,
+\begin{equation}
+  \ell(q, e^{+}, e^{-}) = \max\!\big(0,\; \gamma - f(x(q, e^{+})) + f(x(q, e^{-}))\big) .
+  \label{eq:loss}
+\end{equation}
+For each training case we choose $n_{\mathrm{neg}}$ incorrect candidates and pair every correct
+candidate with each of them. We compare two ways of choosing them and let the validation cases
+decide (\secref{sec:hyper}): at random, or the incorrect candidates that the MLP scores
+highest at that point of training (hard negatives). With a large $N_1$, most randomly chosen
+incorrect candidates already trail the correct ones by more than the margin and contribute no loss.
+The hyperparameters of the method, the values fixed before training, are $N_1$, $m$, the
+first-stage weights, $\gamma$, $n_{\mathrm{neg}}$, the number of epochs, and the learning rate
+(\secref{sec:hyper}, \ref{app:hyper}).
+
+\subsubsection{Sequential selection}\label{sec:seq}
+
+Static reranking fixes the reference set to the top $m$ equations of Stage~1 and scores all
+candidates in one pass. When a case has many ground-truth equations, the equations that rise to
+the top drift away from this fixed set. Sequential selection therefore replaces the reference set
+with the equations selected so far and selects one equation at a time. It first takes the candidate
+with the highest static score. It then recomputes the set-aware features of the remaining
+candidates against the equations selected so far, takes the candidate with the highest score, and
+repeats until it has selected 20 equations; the unselected candidates follow in the order of their
+static scores.
+
+Sequential selection comes in two variants that differ in how the MLP is trained. Greedy selection
+at inference uses the MLP trained for static reranking. Learned greedy selection trains the MLP on
+the sequential contexts instead, with teacher forcing: it orders the ground-truth equations among
+the candidates of a training case by their Stage-1 rank, $e^{+}_1, e^{+}_2, \dots$, treats
+$e^{+}_1, \dots, e^{+}_{t-1}$ as the equations already selected at step $t$, and adds the loss of
+Eq.~\eqref{eq:loss} for the next ground-truth equation $e^{+}_t$ with the features computed against
+that reference set; at the first step the reference set is that of static reranking. A case
+contributes at most eight steps. Training thus asks the same question as
+inference: which equation to select next, given the ones already selected.
+
+\subsubsection{Hyperparameters}\label{sec:hyper}
+
+The validation cases of each split (\secref{sec:split}) chose the first-stage weights, $N_1$, and
+the way of choosing incorrect candidates.
+We compared four pairs of first-stage weights, \StagePairs, by the
+Recall@20 of the validation cases. Their validation
+Recall@20 ranged only from \ValRecAMin{} to \ValRecAMax{} in Setting~A and from \ValRecBMin{} to
+\ValRecBMax{} in Setting~B, so we use the pair $(\WText, \WVar)$ in every split, whose candidate set
+admits every ground-truth equation with the smallest $N_1$. In each split we set $N_1$ to the
+smallest number of candidates that holds every ground-truth equation of the training and validation
+cases, rounded up to the next thousand; this gives $N_1 = \NOne$ in all 10 splits, whereas the
+other pairs need \NOneOtherMin{} to \NOneOtherMax. Between random and hard negatives, each split
+takes the one with the higher validation Recall@20, and hard negatives won in all \NSplitsAll{}
+splits of the two settings. The other hyperparameters are a reference set of $m = \RefSize$
+equations, the margin $\gamma = \Margin$, $n_{\mathrm{neg}} = \NNeg$ incorrect candidates, and
+\Epochs{} epochs of AdamW with learning rate $\LearnRate$; we have not compared them with other
+values.

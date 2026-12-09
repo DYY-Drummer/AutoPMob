@@ -92,8 +92,8 @@
 % 節への参照：参照先が章なら Chapter、節なら Section と書く（番号に点があるかで見分ける）
 \newcommand{\secref}[1]{\edef\Thesis@number{\getrefnumber{#1}}\expandafter\Thesis@secref\Thesis@number.\@nil{#1}}
 \def\Thesis@secref#1.#2\@nil#3{\ifx\relax#2\relax Chapter~\ref{#3}\else Section~\ref{#3}\fi}
-% 論文の \section を章に、\subsection を節にする（本文と付録を読み込む間だけ）
-\newcommand{\PaperSectioning}{\let\subsection\section \let\section\chapter}
+% 論文の \section を章に、\subsection を節に、\subsubsection を小節にする（本文と付録を読み込む間だけ）
+\newcommand{\PaperSectioning}{\let\subsubsection\subsection \let\subsection\section \let\section\chapter}
 \makeatother
 % ==============================================================
 
@@ -106,7 +106,7 @@
 {\huge  修士論文}
 \vspace{10mm}
 
-{\huge TRACE: Two-Stage Retrieval\\ with Attribute-Conditioned Evaluation\\ of Equations for Automated\\ Physical Model Building\\}
+{\huge TRACE: Two-Stage Equation Retrieval\\ with Attribute-Conditioned Evaluation\\ for Automated Physical Model Building\\}
 \vspace{5mm}
 {\LARGE TRACE：物理モデル自動構築のための\\
 \vspace{5mm}
@@ -155,13 +155,9 @@
 \begingroup
 \PaperSectioning
 \input{../../paper/cace/sections/introduction}
-\input{../../paper/cace/sections/related}
-\input{../../paper/cace/sections/formulation}
-\input{../../paper/cace/sections/method}
-\input{../../paper/cace/sections/dataset}
-\input{../../paper/cace/sections/setup}
+\input{../../paper/cace/sections/methods}
+\input{../../paper/cace/sections/experiments}
 \input{../../paper/cace/sections/results}
-\input{../../paper/cace/sections/discussion}
 \input{../../paper/cace/sections/conclusion}
 \label{thesis:endbody}
 \endgroup
@@ -171,7 +167,7 @@
 \makeatletter
 \renewcommand{\bibsection}{\chapter*{\bibname}\@mkboth{\bibname}{}\addcontentsline{toc}{chapter}{\bibname}}
 \makeatother
-\bibliographystyle{elsarticle-num}
+\bibliographystyle{elsarticle-num-names}
 \bibliography{../../paper/cace/refs}
 
 %%%%% 謝辞（最終段階で執筆） %%%%%

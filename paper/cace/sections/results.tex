@@ -1,6 +1,16 @@
-\section{Results}\label{sec:results}
+\section{Results and discussion}\label{sec:results}
 
-\subsection{Overall comparison}\label{sec:overall}
+We report and discuss the results in three parts. \secref{sec:comparison} compares \ours{} with the
+baseline and with the LLMs. \secref{sec:factors} locates the features that cause the improvement
+and explains why \ours{} outperforms the baseline. \secref{sec:errors} analyzes the errors and
+explains why \ours{} falls short of complete retrieval and why it outperforms the LLMs.
+
+\subsection{Comparison with the baseline and with LLMs}\label{sec:comparison}
+
+\ours{} beat the baseline and both LLMs in Recall@20 in all 10 splits of both settings. We compare
+it first with the baseline and then with the LLMs.
+
+\subsubsection{Comparison with the baseline}\label{sec:overall}
 
 Table~\ref{tab:overall} and Fig.~\ref{fig:comparison} compare \ours{} with the
 classical baseline. With $N_1 = \NOne$, the first stage admitted every ground-truth equation of
@@ -44,7 +54,79 @@ splits, and dots the individual splits.}
 \label{fig:comparison}
 \end{figure}
 
-\subsection{Comparison with LLMs}\label{sec:llmresults}
+\subsubsection{Performance by case characteristics}\label{sec:bycharacteristics}
+
+Fig.~\ref{fig:characteristic} breaks the comparison with the baseline down by the number of
+ground-truth equations and by the number of input variables in Setting~A, pooling the test cases of
+the 10 splits: \NRecordsA{} records of \NDistinctA{} distinct cases. On the cases with one
+ground-truth equation, both methods reach a Recall@20 of \RecKOneProp, and their MAP is nearly the same:
+\MapKOneProp{} for static reranking and \MapKOneBase{} for the baseline. From two equations on, the
+gap grows with the number of equations: Recall@20 differs by $\DiffRecKTwo$ at two equations,
+$\DiffRecKFive$ at five, and $\DiffRecKTen$ at ten. By the number of input variables, the gap in
+Recall@20 grows from $\DiffRecInLow$ at five or fewer to $\DiffRecInHigh$ at 21 or more.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=\linewidth]{figures/fig_characteristic.pdf}
+\caption{Recall@20 (a, b) and MAP (c, d) in Setting~A by the number of ground-truth equations
+(a, c) and by the number of input variables (b, d). Each point pools the test cases of the 10
+splits and carries no error bar; Fig.~\ref{fig:comparison} shows the spread across splits of the
+overall values.}
+\label{fig:characteristic}
+\end{figure}
+
+\subsubsection{Sequential selection}\label{sec:greedyresults}
+
+We compared static reranking, greedy selection at inference, and learned greedy selection
+(\secref{sec:seq}) on the same 10 splits (Table~\ref{tab:greedy}; \thesisorpaper{Fig.~\ref{fig:greedy}}{\ref{app:bucket}} shows the
+spread across the splits). Recall@20 hardly differs
+among the three, because the top 20 already hold nearly every ground-truth equation; the strategies
+differ in how they order the equations within the top 20. Greedy selection at inference beats
+static reranking in MAP by $\DiffMapAInferProp$ in Setting~A and $\DiffMapBInferProp$ in Setting~B,
+in all 10 splits of each. Learned greedy selection adds little to it: $\DiffMapAGreedyInfer$ in
+Setting~A (\WinsMapAGreedyInfer{} of the 10 splits) and $\DiffMapBGreedyInfer$ in Setting~B
+(\WinsMapBGreedyInfer{} of the 10). The differences grow on the cases with eight or more
+ground-truth equations, \NRecEightA{} test records in Setting~A and \NRecEightB{} in Setting~B over
+the 10 splits. On these cases, learned greedy selection beats static reranking in MAP by
+$\DiffMapAEight$ and $\DiffMapBEight$ and in R-Precision by $\DiffRPrecAEight$ and
+$\DiffRPrecBEight$ (all 10 splits), and in Recall@20 by $\DiffRecAEight$ and $\DiffRecBEight$
+(\WinsRecAEight{} and \WinsRecBEight{} of the 10 splits). Sequential selection thus pays off on the
+cases with many ground-truth equations, the cases that motivated it.
+
+\begin{table}[tbp]\centering
+\caption{The three selection strategies (mean over 10 splits). The rows ``eight or more'' average
+only the cases with eight or more ground-truth equations.}
+\label{tab:greedy}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+ & & Static & Greedy at inference & Learned greedy \\
+\midrule
+Setting A & Recall@20 & \RecAProp & \RecAInfer & \RecAGreedy \\
+ & MAP & \MapAProp & \MapAInfer & \MapAGreedy \\
+ & R-Precision & \RPrecAProp & \RPrecAInfer & \RPrecAGreedy \\
+ & MAP, eight or more & \MapAEightProp & \MapAEightInfer & \MapAEightGreedy \\
+\midrule
+Setting B & Recall@20 & \RecBProp & \RecBInfer & \RecBGreedy \\
+ & MAP & \MapBProp & \MapBInfer & \MapBGreedy \\
+ & R-Precision & \RPrecBProp & \RPrecBInfer & \RPrecBGreedy \\
+ & MAP, eight or more & \MapBEightProp & \MapBEightInfer & \MapBEightGreedy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ifthesis\movedfloat{fig_greedy}\fi
+
+Learned greedy selection trains with teacher forcing: during training the reference set holds
+ground-truth equations, whereas at inference it holds the model's own selections, which may include
+mistakes. This gap may explain why learning adds little to greedy selection at inference
+($\DiffMapAGreedyInfer$ and $\DiffMapBGreedyInfer$ in MAP). Training also adds the ground-truth
+equations in one fixed order, that of their first-stage ranks. We compared no other order, such as
+the order in which the equations determine one another's variables, and no remedy for the gap, such
+as replacing some ground-truth equations of the reference set with the model's own selections
+during training.
+
+\subsubsection{Comparison with LLMs}\label{sec:llmresults}
 
 Table~\ref{tab:llm} compares static reranking and the baseline with the two LLMs. In Setting~A,
 Recall@20 reached \RecAProp{} for \ours{}, \RecAOpus{} for Claude Opus~5.5, and
@@ -147,27 +229,12 @@ The \NCalls{} calls cost \CostOpus{} US dollars for Opus~5.5 and \CostHaiku{} fo
 \CostTotal{} in all, at the prices of November 2026 \citep{AnthropicPricing}. Reading the cached
 database at every call made up \ReadShareOpus\% and \ReadShareHaiku\% of these amounts.
 
-\subsection{Performance by case characteristics}\label{sec:bycharacteristics}
+\subsection{Sources of the improvement}\label{sec:factors}
 
-Fig.~\ref{fig:characteristic} breaks the comparison with the baseline down by the number of
-ground-truth equations and by the number of input variables in Setting~A, pooling the test cases of
-the 10 splits: \NRecordsA{} records of \NDistinctA{} distinct cases. On the cases with one
-ground-truth equation, both methods reach a Recall@20 of \RecKOneProp, and their MAP is nearly the same:
-\MapKOneProp{} for static reranking and \MapKOneBase{} for the baseline. From two equations on, the
-gap grows with the number of equations: Recall@20 differs by $\DiffRecKTwo$ at two equations,
-$\DiffRecKFive$ at five, and $\DiffRecKTen$ at ten. By the number of input variables, the gap in
-Recall@20 grows from $\DiffRecInLow$ at five or fewer to $\DiffRecInHigh$ at 21 or more.
+Ablation and permutation importance locate the gain over the baseline in the features that read
+variable overlap; the topic features add little.
 
-\begin{figure}[tbp]\centering
-\includegraphics[width=\linewidth]{figures/fig_characteristic.pdf}
-\caption{Recall@20 (a, b) and MAP (c, d) in Setting~A by the number of ground-truth equations
-(a, c) and by the number of input variables (b, d). Each point pools the test cases of the 10
-splits and carries no error bar; Fig.~\ref{fig:comparison} shows the spread across splits of the
-overall values.}
-\label{fig:characteristic}
-\end{figure}
-
-\subsection{Sources of the improvement}\label{sec:mechanism}
+\subsubsection{Ablation}\label{sec:mechanism}
 
 We decompose the gain of static reranking over the baseline with the same weights
 $(\WText, \WVar)$ --- $\DiffRecATotal$ in Recall@20 and $\DiffMapATotal$ in MAP in Setting~A --- by
@@ -200,6 +267,8 @@ splits (\thesisorpaper{Fig.~\ref{fig:mechanism}}{\ref{app:bucket}}).
 
 \ifthesis\movedfloat{fig_mechanism}\fi
 
+\subsubsection{Permutation importance and single-feature AUC}\label{sec:nullresult}
+
 Permutation feature importance measures, without retraining, how much the trained model relies on
 each feature. We fixed the trained ten-feature model, shuffled the values of one feature among the
 candidates of each test case, and measured Recall@20 and MAP, averaging over \NPerm{} shuffles
@@ -220,51 +289,6 @@ across the splits, and the dotted line the Recall@20 before the shuffle. The fir
 each group shuffles all its features together.}
 \label{fig:pfi}
 \end{figure}
-
-\subsection{Sequential selection}\label{sec:greedyresults}
-
-We compared static reranking, greedy selection at inference, and learned greedy selection
-(\secref{sec:seq}) on the same 10 splits (Table~\ref{tab:greedy}; \thesisorpaper{Fig.~\ref{fig:greedy}}{\ref{app:bucket}} shows the
-spread across the splits). Recall@20 hardly differs
-among the three, because the top 20 already hold nearly every ground-truth equation; the strategies
-differ in how they order the equations within the top 20. Greedy selection at inference beats
-static reranking in MAP by $\DiffMapAInferProp$ in Setting~A and $\DiffMapBInferProp$ in Setting~B,
-in all 10 splits of each. Learned greedy selection adds little to it: $\DiffMapAGreedyInfer$ in
-Setting~A (\WinsMapAGreedyInfer{} of the 10 splits) and $\DiffMapBGreedyInfer$ in Setting~B
-(\WinsMapBGreedyInfer{} of the 10). The differences grow on the cases with eight or more
-ground-truth equations, \NRecEightA{} test records in Setting~A and \NRecEightB{} in Setting~B over
-the 10 splits. On these cases, learned greedy selection beats static reranking in MAP by
-$\DiffMapAEight$ and $\DiffMapBEight$ and in R-Precision by $\DiffRPrecAEight$ and
-$\DiffRPrecBEight$ (all 10 splits), and in Recall@20 by $\DiffRecAEight$ and $\DiffRecBEight$
-(\WinsRecAEight{} and \WinsRecBEight{} of the 10 splits). Sequential selection thus pays off on the
-cases with many ground-truth equations, the cases that motivated it.
-
-\begin{table}[tbp]\centering
-\caption{The three selection strategies (mean over 10 splits). The rows ``eight or more'' average
-only the cases with eight or more ground-truth equations.}
-\label{tab:greedy}
-\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llccc}
-\toprule
- & & Static & Greedy at inference & Learned greedy \\
-\midrule
-Setting A & Recall@20 & \RecAProp & \RecAInfer & \RecAGreedy \\
- & MAP & \MapAProp & \MapAInfer & \MapAGreedy \\
- & R-Precision & \RPrecAProp & \RPrecAInfer & \RPrecAGreedy \\
- & MAP, eight or more & \MapAEightProp & \MapAEightInfer & \MapAEightGreedy \\
-\midrule
-Setting B & Recall@20 & \RecBProp & \RecBInfer & \RecBGreedy \\
- & MAP & \MapBProp & \MapBInfer & \MapBGreedy \\
- & R-Precision & \RPrecBProp & \RPrecBInfer & \RPrecBGreedy \\
- & MAP, eight or more & \MapBEightProp & \MapBEightInfer & \MapBEightGreedy \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\ifthesis\movedfloat{fig_greedy}\fi
-
-\subsection{Topic features}\label{sec:nullresult}
 
 Four of the ten features read topical closeness: the text similarity $f_1$, the latent similarity
 $f_3$, the domain match $f_7$, and the domain agreement $g_{\mathrm{Dom}}$. They rest on a
@@ -309,9 +333,40 @@ Domain match $f_7$ & $\AucFullDomMatch \pm \AucFullDomMatchSE$ & $\AucCandDomMat
 \end{tabular}
 \end{table}
 
-\subsection{Error analysis}\label{sec:erroranalysis}
+\subsubsection{Why \ours{} outperforms the baseline}\label{sec:whybase}
 
-\paragraph{Misses of \ours{}} The candidates contained every ground-truth equation, so
+The two methods read the same query and the same fields of an equation, and relearning the weights
+of the two baseline terms adds nothing (\secref{sec:mechanism}). The difference lies in how
+they measure variable overlap. The variable term of the baseline, the I/O Jaccard, divides the
+shared variables by the union of the query variables and the equation variables. A ground-truth
+equation holds few variables, whereas the query lists the variables of the whole model: in the
+cases with five or fewer input variables, a ground-truth equation holds \VarsGtInLow{} variables on
+average and the query \QueryVarsInLow; in the cases with 21 or more, \VarsGtInHigh{} and
+\QueryVarsInHigh. The I/O Jaccard of a ground-truth equation accordingly falls from \JacGtInLow{}
+to \JacGtInHigh{} on average, and incorrect equations that share more variables with the query
+overtake it. Specificity divides the shared variables by the variables of the equation alone, so it
+stays at one for such an equation however long the query is.
+
+This difference accounts for three observations. Specificity alone carries nearly all of the gain
+in Recall@20 (\secref{sec:mechanism}). The gap between the methods grows with the numbers of
+input variables and of ground-truth equations (Fig.~\ref{fig:characteristic}). And the methods are
+equal where the ground truth is a single equation, because the query then lists the variables of
+that equation alone and its I/O Jaccard is one. The set-aware features add what a score of single
+equations cannot: by comparing a candidate with the equations ranked highest, they raise the
+ground-truth equations within the top 20 ($\DiffMapStepThree$ in MAP).
+
+The advantage rests on a property of the benchmark: a query that lists every variable of the
+ground truth. For a query that omits the intermediate variables of a model, specificity is below
+one for the ground-truth equations that hold them, and the gain measured here need not carry over.
+
+\subsection{Error analysis and discussion}\label{sec:errors}
+
+We analyze the ground-truth equations that \ours{} missed and the cases in which the LLM did
+better, and we discuss how to choose the numbers of candidates and of presented equations.
+
+\subsubsection{Why \ours{} falls short of complete retrieval}\label{sec:whynot}
+
+The candidates contained every ground-truth equation, so
 the second stage, not the first, caused every miss. Over the 10 splits, static reranking placed
 every ground-truth equation of a case in its top 20 in \PctCompleteAProp\% of the test cases of
 Setting~A, against \PctCompleteABase\% for the baseline and \PctCompleteAOpus\% for Opus~5.5.
@@ -322,6 +377,21 @@ of the list. In the test cases with at most 20, static reranking missed no groun
 any split; in those with more, its Recall@20 was \RecAOverProp. The baseline reached
 \RecAWithinBase{} and \RecAOverBase{} in the two groups, and Opus~5.5 \RecAWithinOpus{} and
 \RecAOverOpus. In Setting~B, too, static reranking missed nothing in the cases with at most 20.
+
+The cause lies in how the second stage fills a list of 20 equations. Its strongest feature,
+specificity, favors the equations that hold only query variables: of two listed equations with
+different specificity, the one with the higher value stands above the other in
+\PctPairsInOrderA\% of the pairs. In this benchmark such equations include nearly every
+ground-truth equation, because the query lists every variable of the ground truth in
+\NReqThreeTrivial{} of the \NCases{} cases. Where the database holds more than 20 such equations
+for a query, 20 places cannot take them all, and the other features, which must choose among them,
+choose poorly; a list then holds \NOneInListOverA{} such equations on average, beside equations of
+lower specificity. The four features that compare the variables of an equation with the query take
+the same values for two equations with the same variables, such as the linearized balances of the
+concentration deviation and of the temperature deviation of a reactor. A list therefore carries on
+average \CompCoveredAProp{} incorrect equations that hold only query variables, and they push out
+ground-truth equations that share few variables with the query, such as definitions and
+steady-state forms.
 
 For one split, that with seed \FirstSeed, we asked whether a feature could have rescued the missed
 equations. Its \NErrCases{} test cases hold \NErrGt{} ground-truth equations, of which static
@@ -334,7 +404,42 @@ one half. Averaged over the cases, the fraction is \RescueLatent{} for the laten
 \RescueText{} for the text similarity, \RescueSpec{} for specificity, and \RescueJac{} for the I/O
 Jaccard: every fraction lies near or below one half.
 
-\paragraph{Cases in which the LLM does better} We compared, case by case, the mean Recall@20 of
+Two consequences follow. First, the limit of 20 equations is part of the shortfall. Had the method
+presented, for each query, as many equations as hold only query variables, and at least 20, its
+ranking would have placed every ground-truth equation of the test cases of Setting~A and all but
+\NMissedExtendedB{} of the \NMissedTwentyB{} that it missed in Setting~B. Such a list holds a
+median of \LenExtendedMedianA{} equations in Setting~A and at most \LenExtendedMaxA. Second,
+closing the gap within 20 equations needs information that the present features lack, for example
+which variable an equation determines, which would tell apart equations with the same variables.
+
+\subsubsection{Why \ours{} outperforms the LLMs}\label{sec:strengths}
+
+The two methods fill the 20 places differently. Over the test cases of Setting~A, a list of static
+reranking held on average \CompCorrectAProp{} ground-truth equations, \CompCoveredAProp{} incorrect
+equations that hold only query variables, and \CompOutsideAProp{} equations with a variable that
+the query does not list. A list of Opus~5.5 held \CompCorrectAOpus, \CompCoveredAOpus, and
+\CompOutsideAOpus, and a list of Haiku~5.5 \CompOutsideAHaiku{} of the last kind.
+
+Three differences explain the lead over Opus~5.5, the stronger of the two LLMs. The first is how
+the 20 places of a list are spent: Opus~5.5 gave most of them to equations with a variable that
+the query does not list. In this benchmark such equations can be ground-truth equations in only
+\NWithIntermediate{} cases. The instruction to the LLMs stated
+the requirements of \secref{sec:formulation}, which allow intermediate variables, but not that
+the queries of the benchmark almost never omit a variable; the reranker learned this regularity
+from the training cases. Opus~5.5 therefore missed ground-truth equations even where the task is
+easiest, with a single ground-truth equation (Table~\ref{tab:byk}) and with at most 20 equations
+that hold only query variables (\secref{sec:whynot}); in both, the baseline was more
+accurate than it. The second difference is the information per equation. The input limit left room
+only for the identifier, the domain label, and the notation of each equation: the database took
+\NDbTokens{} of the one million tokens. The LLM thus read the variables from the notation, whereas
+\ours{} reads the recorded variable symbols and the context texts. The third is
+repeatability. The lists of an LLM differ between runs (the same list in \SameListOpus\% of the
+cases), and \ShareOpusAsInstructed\% of the answers of Opus~5.5 and \ShareHaikuAsInstructed\% of
+those of Haiku~5.5 listed 20 identifiers as instructed.
+
+\subsubsection{Cases in which the LLM does better}\label{sec:llmbetter}
+
+We compared, case by case, the mean Recall@20 of
 Opus~5.5 over its three runs with that of static reranking over the splits in which the case is a
 test case. Of the \NDistinctA{} distinct test cases of Setting~A, Opus~5.5 was higher in
 \NOpusWinRec{} (\ShareOpusWinRec\%), equal in \NOpusTieRec, and lower in \NOpusLossRec; in MAP@20
@@ -345,11 +450,6 @@ equation but another identifier appeared in the top 20 of both methods (\CopiesP
 list for static reranking and \CopiesPerListOpus{} for Opus~5.5), and the judgment by identifiers
 counts them as incorrect.
 
-The two methods fill the 20 places differently. Over the test cases of Setting~A, a list of static
-reranking held on average \CompCorrectAProp{} ground-truth equations, \CompCoveredAProp{} incorrect
-equations that hold only query variables, and \CompOutsideAProp{} equations with a variable that
-the query does not list. A list of Opus~5.5 held \CompCorrectAOpus, \CompCoveredAOpus, and
-\CompOutsideAOpus, and a list of Haiku~5.5 \CompOutsideAHaiku{} of the last kind.
 In the \NOpusWinRec{} cases in
 which Opus~5.5 was higher, it placed \NOnlyOpusEq{} ground-truth equations in the top 20 in at
 least two of its three runs that static reranking placed in fewer than half of the splits, and
@@ -370,3 +470,42 @@ MAP@20 in \TerLowWin\% of the cases of the lowest third, against \TerMidWin\% an
 the other two. In the cross-source cases in which Opus~5.5 had the higher MAP@20, its first-ranked
 equation was a ground-truth equation in \RankOneCrossOpus\% of its answers, against
 \RankOneCrossProp\% of the lists of static reranking.
+
+The LLM thus does better where variable overlap is a weak signal; from four ground-truth equations
+on, Opus~5.5 also beat the baseline without any training case. An LLM that reranks or extends the candidates of
+\ours{} may therefore recover such equations at the cost of one short prompt, not of
+the whole database. We have not tested this combination.
+
+These differences suggest different uses. \ours{} suits a large database, models that
+draw on several sources or many equations, and repeated queries, provided that cases with known
+ground truths exist: it returns the same ranking for the same query, calls no external service,
+and trains in minutes. An LLM suits a field with no such cases, at a cost: one answer of Opus~5.5
+cost \CostPerCallOpus{} US dollars on average, \ReadShareOpus\% of it for reading the database, and
+a larger database would not fit the input limit as it is. Nor does the comparison show what an LLM
+could do with more information per equation or with an instruction that states how the queries
+were built.
+
+\subsubsection{Numbers of candidates and of presented equations}\label{sec:nonediscussion}
+
+The rule for $N_1$ (\secref{sec:hyper}) gave $N_1 = \NOne$ in every split, and the candidates then
+held every
+ground-truth equation of the test cases as well; over all \NCases{} cases, the first-stage ranking
+places every ground-truth equation within its top \NOneAllGt{}
+(\thesisorpaper{Fig.~\ref{fig:n1}}{\ref{app:n1}}). A smaller $N_1$ loses the ground-truth equations that the first
+stage ranks deepest, and a larger $N_1$ adds only incorrect candidates. Within the candidates, the
+I/O Jaccard alone ranks a correct equation above an incorrect one drawn at random with probability
+\AucCandIoJac{} (Table~\ref{tab:auc}), so incorrect candidates chosen at random are mostly easy,
+which is consistent with hard negatives winning in every split. The rule does not ensure full
+coverage on unseen cases, and the $N_1$ it yields may grow with the database.
+
+For another database, both the number of candidates $N_1$ and the number of presented equations,
+which we write $N_2$ and set to 20 in this study, have to be chosen anew. Where cases with known
+ground truths exist for that database, $N_1$ follows from the rule above; where none exist, it can
+be set generously, because a larger $N_1$ costs only computing time. $N_2$ trades the reading
+effort of the engineer against the risk of leaving out an equation of the model. It should exceed
+the number of equations in the largest model expected (\MaxKSynth{} in this benchmark), and it
+should grow with the number of equations that hold only query variables, which can be counted for
+each query before any ranking; a list of that length would have held every ground-truth equation
+of Setting~A (\secref{sec:whynot}).
+
+\ifthesis\movedfloat{fig_n1}\fi

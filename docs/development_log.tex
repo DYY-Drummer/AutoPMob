@@ -358,6 +358,14 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-09（論文と修論：修論骨子（12 月 6 日提出）の構成に合わせて章立てを組み替え、先生方の指摘 4 点を直した）：
+    本人の指示「構成はこれ（先生方に出した修論骨子）に従う。細かい点は Word のコメントにある」に対応した。骨子は、箇条書きの各行を段落の先頭の文にする書き方と、抽象から具体へ進める書き方の記事 2 本を踏まえて本人が作り直したものである。
+    \textbf{構成}：9 節（Introduction、Related work、Problem formulation、Method、Dataset、Experimental setup、Results、Discussion、Conclusion）を、骨子の 5 章にした。1 Introduction（1.1 背景、1.2 従来手法とその課題、1.3 目的・手法の概要・貢献）、2 Problem formulation and methods（2.1 問題設定、2.2 比較手法、2.3 TRACE）、3 Dataset and experimental setup（3.1 データベースとケース、3.2 実験設定と評価指標）、4 Results and discussion（4.1 baseline と LLM との比較、4.2 性能向上の要因、4.3 誤りの分析と考察）、5 Conclusion（5.1 Summary、5.2 Limitations、5.3 Future work）。節のファイルは \texttt{introduction}、\texttt{methods}、\texttt{experiments}、\texttt{results}、\texttt{conclusion} の 5 つになった。段落は元の文をそのまま移し、新しく書いたのは章と節の冒頭の案内の文、つなぎの文、限界の節の見出しである。修論は論文の節のファイルを読み込むので、論文も同じ構成になった。
+    \textbf{先生方の指摘}：（加藤先生）題名を「TRACE: Two-stage equation retrieval with attribute-conditioned evaluation for automated physical model building」にした（Equation の位置）。序論を、背景、関連研究、本研究の目的・概要・貢献の順にし、各章と 4.1〜4.3 節の冒頭に全体像を先に書いた。（加納先生）「制御系チューニング」を「control system design」にし、CSTR の例の「濃度」を削って「A dynamic model of a continuous stirred-tank reactor」にした。
+    \textbf{書き手が決めたこと}：TRACE の展開形を題名に合わせた（two-stage equation retrieval with attribute-conditioned evaluation）。骨子にない内容（$N_1$ と $N_2$ の決め方、教師強制の限界、骨子の 4 項目にない限界）は、骨子の節の下に残した（4.3.4 節、4.1.3 節、5.2 節の最後の段落）。先生の 11 月 17 日の方針の 3 つの問いは、小節の見出し（4.3.1、4.2.3、4.3.2）に残した。構成を変えて重なった文を削り、本文を 10,692 語（上限 10,700）に収めた。数値と主張は変えていない。くわしくは \texttt{docs/投稿論文初稿\_判断と保留\_2026-11-16.md} の 8 節。
+    \textbf{修論の仕組み}：論文の \texttt{\textbackslash subsubsection} を修論の小節（2.3.1 など）に読み替えるようにした。
+    \textbf{分かったこと}：修論で、著者名で引く引用 7 か所が「(author?) 12)」と印刷されていた（11 月 18 日からの不具合。文献一覧のスタイル \texttt{elsarticle-num} が著者名を渡さない）。\texttt{elsarticle-num-names} に変えて直し、\texttt{check\_thesis.py} が同じ警告を見つけたら不合格にするようにした（テスト 2 件を先に書いた）。
+    \textbf{確認}：論文は 77 ページ、本文 10,692 語。修論は全 99 ページ、本文 31 ページ（上限 40）。どちらの点検も合格で、はみ出しの警告はない。
   \item 2026-11-25(2)（論文と修論：上位 20 件の並びが特化度の順とどこまで一致するかを数え、考察 8.1 の言い過ぎを直した）：
     本人の質問「選び出した式の順位は、特化度の順位とほぼ一致しているのか」を、保存してある上位 20 件で数えた（設定 A、テスト用のケース延べ 4,229 件。\texttt{analyze\_list\_composition.py} に \texttt{specificity}、\texttt{order\_stats}、\texttt{misses\_beyond} を足した。単体テスト 3 件）。\textbf{ほぼ一致とは言えない}：特化度が違う 2 式の組のうち、高いほうが上にあるのは 82.3\%。20 件が特化度の降順に完全に並ぶリストは 26.9\%。特化度 1 の式（変数がすべてクエリに含まれる式）がデータベースに 20 本を超えてあるケースでも、上位 20 件に入るのは平均 17.4 本で、20 件すべてが特化度 1 のリストは 25.8\% である。
     \textbf{提示する数を延ばした場合}：クエリごとに「特化度 1 の式の本数（20 以上）」まで提示すると、上位 20 件で取りこぼした正解式（設定 A 660 本、設定 B 664 本）は、設定 A で 0 本、設定 B で 5 本になる。その長さは設定 A で中央値 26 件、最大 270 件である。
