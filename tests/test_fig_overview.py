@@ -24,11 +24,18 @@ def test_overview_generates_files_and_labels():
     for needle in [
         "this study", "Equation-set retrieval", "Documents", "Extraction", "Equivalence",
         "Physical model", "11,146 equations", "361 sources",
-        r"r_A = k", r"\exp(-E/RT)", "degrees of freedom",
+        r"r_A = k", r"\exp(-E/RT)", "the 3 equations",
     ]:
         assert needle in texts, needle
     for ext in ("pdf", "png"):
         assert (G.FIG / f"fig_autopmob_overview.{ext}").exists()
+
+
+def test_overview_query_asks_for_the_dynamics_of_a_cstr_without_naming_the_concentration():
+    """クエリの例文は「CSTR の動特性」（加納先生 2026-12-07：「濃度」を削る。本人 2026-12-09：図 1(b) も）."""
+    texts = _all_text(G.overview())
+    assert "dynamics of a CSTR with a first-order reaction" in texts
+    assert "concentration dynamics" not in texts
 
 
 def test_overview_edges_match_shared_variables():

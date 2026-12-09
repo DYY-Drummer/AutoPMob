@@ -358,6 +358,11 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-09(2)（論文と修論：図 1(b) のクエリの例文から「濃度」を削った）：
+    本人の指示「図 1(b) のクエリの例文も『濃度』を削って」に対応した（本文の CSTR の例は、同じ日に加納先生の指摘で直してある）。図 1(b) のクエリの説明文を「concentration dynamics of a CSTR with a first-order reaction」から「dynamics of a CSTR with a first-order reaction」にした（\texttt{generate\_figures\_thesis.py} の \texttt{overview()}）。入力と出力（$C_A$）は変えていない。修論の図を作り直し、論文の図に写した。
+    \textbf{テスト}：\texttt{tests/test\_fig\_overview.py} に、例文が新しい文であり「concentration dynamics」を含まないことを確かめるテストを先に書いた。このファイルで前から失敗していた 1 件は、図の文言を「Given the inputs, the 3 equations determine …」に変えたときにテストの側が「degrees of freedom」のまま残っていたためで、今の文言に合わせた。
+    \textbf{確認}：全テストは 886 passed、3 skipped で、失敗はない。論文（77 ページ、本文 10,692 語）と修論（本文 31 ページ）の点検はどちらも合格。
+    \textbf{残っていること}：このテストは実行のたびに修論の図の PDF を書き直す（作成日時が入るので中身が変わり、論文の写しと食い違う）。全テストの後は \texttt{git checkout -- thesis/master\_thesis/figures/fig\_autopmob\_overview.pdf thesis/master\_thesis/figures/fig\_autopmob\_overview.png} で戻す。
   \item 2026-12-09（論文と修論：修論骨子（12 月 6 日提出）の構成に合わせて章立てを組み替え、先生方の指摘 4 点を直した）：
     本人の指示「構成はこれ（先生方に出した修論骨子）に従う。細かい点は Word のコメントにある」に対応した。骨子は、箇条書きの各行を段落の先頭の文にする書き方と、抽象から具体へ進める書き方の記事 2 本を踏まえて本人が作り直したものである。
     \textbf{構成}：9 節（Introduction、Related work、Problem formulation、Method、Dataset、Experimental setup、Results、Discussion、Conclusion）を、骨子の 5 章にした。1 Introduction（1.1 背景、1.2 従来手法とその課題、1.3 目的・手法の概要・貢献）、2 Problem formulation and methods（2.1 問題設定、2.2 比較手法、2.3 TRACE）、3 Dataset and experimental setup（3.1 データベースとケース、3.2 実験設定と評価指標）、4 Results and discussion（4.1 baseline と LLM との比較、4.2 性能向上の要因、4.3 誤りの分析と考察）、5 Conclusion（5.1 Summary、5.2 Limitations、5.3 Future work）。節のファイルは \texttt{introduction}、\texttt{methods}、\texttt{experiments}、\texttt{results}、\texttt{conclusion} の 5 つになった。段落は元の文をそのまま移し、新しく書いたのは章と節の冒頭の案内の文、つなぎの文、限界の節の見出しである。修論は論文の節のファイルを読み込むので、論文も同じ構成になった。

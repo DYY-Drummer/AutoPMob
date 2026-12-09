@@ -530,8 +530,8 @@ def overview():
               weight="bold", zorder=4)
     qlines = [
         ("Description:", "bold"),
-        ("concentration dynamics of a", "normal"),
-        ("CSTR with a first-order reaction", "normal"),
+        ("dynamics of a CSTR", "normal"),
+        ("with a first-order reaction", "normal"),
         (r"Inputs: $F,\,V,\,C_{A0},\,A,\,E,\,R,\,T$", "normal"),
         (r"Output: $C_A$", "normal"),
     ]
