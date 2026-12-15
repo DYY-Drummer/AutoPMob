@@ -358,6 +358,12 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-15(3)（修士論文を節ごとに先生へ送る：1 回目の 1.3 節、2.1 節、2.3 節の日本語版を Word のファイルにした）：
+    本人の指示「先生に送るファイルは英語じゃなくて日本語がいい。最後に修論を提出時に一気に英語に翻訳すれば良い。word ファイルで送ってください」に対応した。先生に送るのは本人であり、このセッションは何も送っていない。
+    \textbf{作ったもの}：\texttt{docs/修論\_節ごとの日本語版/} に、原稿（Markdown、数式は LaTeX の記法）、Word のファイル（A4、6 ページ、ページ番号つき）、変換のスクリプト \texttt{build\_docx.py} を置いた。スクリプトは pandoc で数式を Word の数式に変換し、python-docx で書式（游明朝と Times New Roman の 10.5 pt、見出しは游ゴシック、表は上下と見出し行の下だけに罫線）を整える。使い方は、リポジトリのフォルダーで \texttt{python3 build\_docx.py 原稿.md 出力.docx} である。
+    \textbf{内容}：英語の本文（\texttt{paper/cace/sections/introduction.tex} と \texttt{methods.tex}）の 1.3 節、第 2 章の導入、2.1 節、2.3 節を、内容を変えずに日本語にした。用語は 12/6 の骨子に合わせた。章、節、式、表、参考文献の番号は修論の全体版と同じである。英語の本文にないものは 4 つだけである。冒頭の注記（2.3 節が参照する式 (2) を 2.2 節から引いた）、Setting A と Setting B の説明の括弧書き、略語の正式名称、Recall@20 の説明の括弧書きである。数値は \texttt{numbers.tex} の値と同じである。
+    \textbf{確かめたこと}：Word のファイルは docx スキルの検証スクリプトで形式を確かめ、Microsoft Word で開いて全 6 ページを見た。式 (1)〜(3)、表 2 の 10 行、箇条書き、参考文献 4 件が表示され、互換モードにならず、行頭に読点や句点が来ない。Word で開いて分かった 3 点を直した。日本語の組版の設定（\texttt{w:useFELayout} と \texttt{compatibilityMode}）がなく行頭に句読点が来ていた点、表が 2 ページに分かれていた点、表の中の式が中央に寄っていた点である。
+    \textbf{決めていないこと}：修論の正本は英語の節のファイルのままである。先生のコメントを日本語版だけに反映するか、英語の節にも反映するかは、本人が決める。
   \item 2026-12-15(2)（修士論文の本文を骨子に合わせた：骨子と本文で食い違っていた 5 点）：
     本人の指示「骨子と本文の食い違い（挙げてくれた 5 点）は、今決めている骨子に合わせて修論の本文を直してください。報告書も骨子に沿った内容のままで大丈夫です」に対応した。修論は論文の節のファイルを読み込むので、\texttt{paper/cace/sections/} の 4 つのファイル（\texttt{introduction}、\texttt{experiments}、\texttt{results}、\texttt{conclusion}）を直した。論文にも同じ変更が入る。
     \textbf{(1) 貢献 4}：「and shows the potential of a hybrid of the two」を足した。4.3.3 節の「We have not tested this combination.」は、「The comparison thus shows the potential of a hybrid: \ldots{} Building this hybrid remains future work」に変えた。
