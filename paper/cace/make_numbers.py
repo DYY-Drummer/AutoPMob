@@ -969,7 +969,7 @@ def _results_composition(r: Registry) -> None:
 
 
 # the sample of cases that a language model judged against four criteria (paper/cace/manual_check.py)
-CHECK_CRITERIA = (("C1", "One", "1. The equations describe the requested model"),
+CHECK_CRITERIA = (("C1", "One", "1. The equations describe the desired model"),
                   ("C2", "Two", "2. The outputs are the requested quantities"),
                   ("C3", "Three", "3. Shared symbols keep one meaning"),
                   ("C4", "Four", "4. The equations determine the outputs"))

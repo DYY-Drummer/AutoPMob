@@ -67,6 +67,7 @@ def style_reference(path: Path) -> None:
         pf = st.paragraph_format
         pf.space_before, pf.space_after, pf.line_spacing = Pt(before), Pt(after), line
         pf.keep_with_next = keep_next
+        pf.keep_together = keep_next   # a heading or caption of several lines stays on one page
         if align is not None:
             pf.alignment = align
         pf.first_line_indent = Pt(indent_chars / 100 * size)   # python-docx puts w:ind where the schema wants it

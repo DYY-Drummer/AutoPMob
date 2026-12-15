@@ -21,10 +21,9 @@ database lacks.
 
 An LLM, Gemini, extracted the equations: Gemini 2.5 Pro for \NExtractPro{} of
 the PDF files, and a version of Gemini that no record names for the \NExtractEarliest{} earliest
-ones. The model read the PDF and wrote out its numbered equations in \LaTeX{}; for each equation it
+ones. The LLM read the PDF and wrote out its numbered equations in \LaTeX{}; for each equation it
 returned the variable symbols with their definitions, a context text that explains the physical
-meaning of the equation from the surrounding passage, and a domain label (\ref{app:prompts}). The
-model kept the symbols as printed, and we normalized none of them, except that a rule added the
+meaning of the equation from the surrounding passage, and a domain label (\ref{app:prompts}). The LLM kept the symbols as printed, and we normalized none of them, except that a rule added the
 Laplace variable $s$ and time $t$ to the variable sets of \NRuleAdded{} equations.
 
 Two properties of the database bear on every later result. First, the database holds \NSymbols{}
@@ -33,13 +32,13 @@ distinct variable symbols, and the method matches variables by symbol alone. Of 
 definitions that differ between equations. Most differences paraphrase one quantity, but some
 symbols name different quantities: $k$ denotes a reaction rate constant, a thermal conductivity,
 and a wavenumber in different equations. The method treats each such symbol as one variable.
-Second, the domain labels are free text written by the language model, not entries of a fixed
+Second, the domain labels are free text written by the LLM, not entries of a fixed
 taxonomy: the equations carry \NLabels{} distinct labels, \ShareLabelsOnce\% of which occur once,
 so two labels rarely agree exactly.
 
 \subsubsection{Cases}\label{sec:cases}
 
-Each case pairs a query with a ground-truth equation set for the requested model. We formed
+Each case pairs a query with a ground-truth equation set for the desired model. We formed
 the ground truths in three ways, which gives three families of cases (Table~\ref{tab:families} and
 Fig.~\ref{fig:dataset}); the evaluation uses \NCases{} cases. Every case takes its input and output
 variables from the symbols of its ground-truth equations, so a query and its answer share one
@@ -57,7 +56,7 @@ that a ground truth draws on.}
 \toprule
 Family & How the ground truth was formed & Cases & Equations & Sources \\
 \midrule
-Single-source & A language model picked a set it judged sufficient and minimal & \NSingle & \MeanKSingle{} (\MaxKSingle) & \MeanSrcSingle \\
+Single-source & An LLM picked a set it judged sufficient and minimal & \NSingle & \MeanKSingle{} (\MaxKSingle) & \MeanSrcSingle \\
 Cross-source  & We combined two or three equations from different sources & \NCross & \MeanKCross{} (\MaxKCross) & \MeanSrcCross \\
 Synthesized   & A program grew a set from a differential equation to a prescribed size & \NSynth & \MeanKSynth{} (\MaxKSynth) & \MeanSrcSynth \\
 \bottomrule
@@ -72,15 +71,14 @@ from training and evaluation. (b) Number of ground-truth equations per case in S
 \label{fig:dataset}
 \end{figure}
 
-A language model formed the ground truths of the single-source family (\NSingle{} cases). We gave
-Gemini 2.5 Pro a catalog of the database as it then stood, which listed for each equation only
-its domain label, its variable symbols, and its identifier, which names its source, and asked for
+An LLM formed the ground truths of the single-source family (\NSingle{} cases). We gave
+Gemini 2.5 Pro a catalog of the database as it then stood. The catalog listed for each equation only
+its domain label, its variable symbols, and its identifier, which names its source. We asked for
 physically meaningful cases: a description, input and output
 variables, and a ground-truth set that the inputs determine and that is sufficient and minimal
 (\ref{app:prompts}). We kept the cases whose ground-truth equations all exist in the database, whose
 input and output variables all appear in them, and whose ground truth has as many unknowns as
-equations once the inputs are given. Each ground truth draws on one source. It is the set that the
-model judged minimal, not a model that a source presents; \NSingleOneEq{} of the \NSingle{} ground
+equations once the inputs are given. Each ground truth draws on one source. It is the set that the LLM judged minimal, not a model that a source presents; \NSingleOneEq{} of the \NSingle{} ground
 truths hold a single equation, and \NSingleRefOnly{} draw only on the generated equation sets.
 
 The cross-source family (\NCross{} cases) combines two or three equations from different sources. A
@@ -89,8 +87,7 @@ such as reactor, heat transfer, and control, by hand-written word lists; took pa
 that chemical engineering often combines; collected pairs of equations that come from different
 sources and share at least two variable symbols; and formed cases whose outputs are one variable
 unique to each equation and whose inputs are all other variables. It wrote each description from an
-English template. The other cases are \NCrossPicked{} combinations that a coding-assistant language
-model (Claude) wrote as physically meaningful and \NCrossReselected{} variants of them with
+English template. The other cases are \NCrossPicked{} combinations that a coding-assistant LLM (Claude) wrote as physically meaningful and \NCrossReselected{} variants of them with
 reselected input and output variables. Claude Opus 4.8 \citep{ClaudeOpus48} rewrote the descriptions
 of these variants, and of two of the original combinations, to match their output variables.
 
@@ -99,8 +96,8 @@ A program formed the ground truths of the synthesized family (\NSynth{} cases,
 
 All ground truths meet requirements~1--3 of \secref{sec:formulation}. Because these
 requirements only count variables and equations, we also checked that each unknown can be assigned
-to an equation of its own. This check, too, only counts: whether the equations then determine the
-outputs was judged on a sample alone (\secref{sec:limitations}). We excluded \NExcluded{} generated cases from both training and
+to an equation of its own. This check, too, only counts; an LLM judged on a sample alone whether the
+equations then determine the outputs (\secref{sec:limitations}). We excluded \NExcluded{} generated cases from both training and
 evaluation: \NExcludedCross{} cross-source cases in which one ground-truth equation contains input
 variables only, so that some unknowns stay undetermined once the inputs are given, and one
 single-source case whose ground truth draws on two sources. Requirement~3 holds trivially in
@@ -122,8 +119,7 @@ added equations, chooses at random one variable of each that is not yet an outpu
 the outputs; every variable left over becomes an input. The resulting sets have as many unknowns as
 equations once the inputs are given, and each equation contributes an output of its own, so every
 unknown can be matched to its own equation. We generated 100 cases for each $X$ from 1 to 10;
-\NSynthOneSource{} of the \NSynth{} cases draw on a single source. A language model, Claude Sonnet
-4.5 \citep{ClaudeSonnet45}, wrote only the description of each case; the equation set, the inputs,
+\NSynthOneSource{} of the \NSynth{} cases draw on a single source. An LLM, Claude Sonnet 4.5 \citep{ClaudeSonnet45}, wrote only the description of each case; the equation set, the inputs,
 and the outputs all follow from the program (\ref{app:example} shows one case).
 
 \subsection{Experimental settings and metrics}\label{sec:setup}
@@ -158,7 +154,7 @@ sources spanned. For each quantity we compute the $L_1$ distance between its tra
 frequency distributions, and we select the assignment with the smallest sum of the four distances
 (\ref{app:split} shows one split).
 Every experiment repeats this procedure over the same 10 random seeds and reports the mean and the
-standard deviation across them; the seed also fixes the initialization of the model and the choice
+standard deviation across them; the seed also fixes the initialization of the MLP and the choice
 of incorrect candidates. The validation cases choose the hyperparameters of the methods
 (\secref{sec:compared} and \secref{sec:hyper}).
 
@@ -187,6 +183,5 @@ the 10 splits and the number of splits in which one beats the other.
 
 \subsubsection{Implementation}\label{sec:impl}
 
-Every experiment runs as a deterministic script, and \ours{} calls no language model
-at inference. One run of training and evaluation for a split of Setting~A took \TimeRunA{} seconds on
+Every experiment runs as a deterministic script, and \ours{} calls no LLM at inference. One run of training and evaluation for a split of Setting~A took \TimeRunA{} seconds on
 average, with six runs in parallel on the CPU of a laptop computer (\ref{app:n1}).

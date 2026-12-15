@@ -11,7 +11,7 @@ of \NEq{} equations and \NCases{} cases split by source, the method raised Recal
 of ground-truth equations retrieved in the 20 presented, from \RecABase{} for classical
 retrieval to \RecAProp, in all 10 splits. Ablation and permutation importance show that the
 features reading the variables shared by the query and the equations cause most of the gain;
-topical similarity adds little. Two large language models given the whole database,
+topical closeness adds little. Two large language models given the whole database,
 without training, reached \RecAOpus{} and \RecAHaiku, below \ours{} in every split. The larger model beat classical retrieval and found equations that share few
 variables with the query, but it cost \CostPerCallOpus{} US dollars per query, and its answers
 varied between runs.

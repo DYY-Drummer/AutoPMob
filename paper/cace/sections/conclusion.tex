@@ -27,12 +27,12 @@ equations that share few variables with the query, which \ours{} tends to miss; 
 The results are limited in four respects: the data, the matching of variables, the queries, and
 the length of the list.
 
-\paragraph{Data built by language models and programs} Language models produced parts of the data: they
+\paragraph{Data built by LLMs and programs} LLMs produced parts of the data: they
 extracted the equations, wrote the \NEqRef{} equations of the generated equation sets, picked the ground
 truths of the single-source cases, and wrote the descriptions of the synthesized cases and of part
 of the cross-source cases, whose style may differ from requests written by engineers; a program
 fixed the equations, inputs, and outputs of the synthesized cases. We report no manual verification
-of this data. A language model, Claude Fable~5.2 \citep{ClaudeModels}, judged \NCheckCases{} cases,
+of this data. An LLM, Claude Fable~5.2 \citep{ClaudeModels}, judged \NCheckCases{} cases,
 drawn at random in proportion to the sizes of the three families, against four criteria
 (\thesisorpaper{Table~\ref{tab:check}; }{}\ref{app:check}): whether the ground-truth equations describe the model that the description asks
 for (\NCheckOneYes{} cases met it), whether the output variables are the quantities that it asks
@@ -51,9 +51,9 @@ the quantities that one symbol names, such as the reaction rate constant and the
 conductivity that share $k$ (\secref{sec:db}). In \NSymbolCases{} of
 the \NCases{} evaluation ground truths, a symbol that appears in two or more ground-truth equations
 carries definitions that differ between them. Most differences are paraphrases, but a comparison of
-the definitions by a language model (Claude Opus~5.5) confirmed such confusion in \NMeaningCases{}
+the definitions by an LLM (Claude Opus~5.5) confirmed such confusion in \NMeaningCases{}
 cases, in which an input or output symbol denotes different quantities in different equations.
-On a sample of cases, a second language model, which
+On a sample of cases, a second LLM, which
 had not seen these judgments, agreed with them in \NCheckFlagAgree{} of the \NCheckThreeApplicable{} cases that
 hold a symbol in two or more ground-truth equations (\ref{app:check}).
 Matching by symbol also ties the measured accuracy to the notation of the queries: every case takes
@@ -63,9 +63,8 @@ features decide most of the accuracy (\secref{sec:mechanism}), a query written i
 notation would lose the evidence on which the method relies. Judging whether two definitions name
 the same quantity \citep{ProcessBERT} is the natural remedy and remains future work.
 
-\paragraph{Queries of the benchmark} The queries share the notation of their ground truths and, in
-\NReqThreeTrivial{} of the \NCases{} cases, list every variable of the ground truth, which makes
-specificity decisive (\secref{sec:mechanism}); only \NWithIntermediate{} cases resemble the example
+\paragraph{Queries of the benchmark} In \NReqThreeTrivial{} of the \NCases{} cases, the queries list
+every variable of the ground truth, which makes specificity decisive (\secref{sec:mechanism}); only \NWithIntermediate{} cases resemble the example
 of Fig.~\ref{fig:overview}, whose query omits the intermediate variables of the model, and
 the gain need not carry over to such queries (\secref{sec:whybase}).
 

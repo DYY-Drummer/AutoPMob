@@ -22,8 +22,8 @@ Optimizer / epochs / batch & AdamW / \Epochs{} / \BatchSize{} training cases \\
 Learning rate / weight decay & $\LearnRate$ / $\WeightDecay$ \\
 Incorrect candidates $n_{\mathrm{neg}}$ & \NNeg{} per training case \\
 Choice of incorrect candidates & chosen on validation: hard negatives in all \NSplitsAll{} splits \\
-Stage-1 weights $(w_{\mathrm{t}}, w_{\mathrm{v}})$ & $(\WText, \WVar)$ \\
-Stage-1 candidates $N_1$ & \NOne \\
+First-stage weights $(w_{\mathrm{t}}, w_{\mathrm{v}})$ & $(\WText, \WVar)$ \\
+First-stage candidates $N_1$ & \NOne \\
 Reference set size $m$ & \RefSize \\
 Equations presented / greedy selection cap & 20 / 20 \\
 Training steps of learned greedy selection & at most 8 per case \\
@@ -50,8 +50,7 @@ Its validation Recall@20 hardly changes while the text weight $w_{\mathrm{t}}$ i
 (\BaseValRecALowMin{} to \BaseValRecALowMax{} in Setting~A), and the text term alone,
 $\BasePairFirst$, reaches only \BaseValRecATextOnly. The baseline of \secref{sec:results}
 takes, in each split, the pair with the highest validation Recall@20. When BM25 or E5 replaces the
-TF-IDF text similarity, rescaled to $[0, 1]$ over the database before it is mixed with the variable
-overlap, and the weights are again chosen per split, the test Recall@20 is \RecABm{} (Setting~A)
+TF-IDF text similarity, rescaled to $[0, 1]$ over the database before it is mixed with the I/O Jaccard, and the weights are again chosen per split, the test Recall@20 is \RecABm{} (Setting~A)
 and \RecBBm{} (Setting~B) for BM25 and \RecAEFive{} and \RecBEFive{} for E5, no higher than with
 TF-IDF (\RecABase{} and \RecBBase).
 
@@ -311,13 +310,13 @@ method scored higher than on all test cases, and \ours{} was again above the oth
 all 10 splits.
 
 \FloatBarrier
-\section{Judgments of a language model on a sample of cases}\label{app:check}
+\section{Judgments of an LLM on a sample of cases}\label{app:check}
 
 We report no manual verification of the cases (\secref{sec:limitations}). As a partial
-substitute, a language model, Claude Fable~5.2 \citep{ClaudeModels}, judged \NCheckCases{} of the
+substitute, an LLM, Claude Fable~5.2 \citep{ClaudeModels}, judged \NCheckCases{} of the
 \NCases{} cases. We drew them at random with a fixed seed, in proportion to the sizes of the three
 families: \NCheckSingle{} single-source, \NCheckCross{} cross-source, and \NCheckSynth{}
-synthesized cases. For each case the model read the description, the input and output variables,
+synthesized cases. For each case the LLM read the description, the input and output variables,
 and, for every ground-truth equation, its notation, source, domain label, context text, and
 variable definitions. It answered four questions:
 \begin{enumerate}
@@ -327,7 +326,7 @@ variable definitions. It answered four questions:
     quantity in each of them? The question does not apply to a case without such a symbol.
   \item Do the equations determine the output variables once the input variables are given?
 \end{enumerate}
-The model judged the cases one by one in an interactive session of a coding assistant, following
+The LLM judged the cases one by one in an interactive session of a coding assistant, following
 written rules, not through a scripted call, and recorded a reason for every negative answer. It had
 not seen the judgments of \secref{sec:symbols}. Whether an equation was extracted faithfully
 from its source lay outside the questions.
@@ -352,17 +351,16 @@ criterion~3 failed in \NCheckSynthThreeNo.
 
 For criterion~3, the answers can be compared with the earlier judgments of Claude Opus~5.5
 (\secref{sec:symbols}). Of the \NCheckThreeApplicable{} sampled cases that hold a symbol in
-two or more ground-truth equations, Opus~5.5 had flagged \NCheckFlagged, and the two models agreed
-on \NCheckFlagAgree. Both sets of judgments come from language models of one vendor, and we report
+two or more ground-truth equations, Opus~5.5 had flagged \NCheckFlagged, and the two LLMs agreed on \NCheckFlagAgree. Both sets of judgments come from LLMs of one vendor, and we report
 no manual check of either.
 
 \FloatBarrier
 \section{Prompts}\label{app:prompts}
 
-This appendix gives the prompts with which language models built the data and the prompt used for
+This appendix gives the prompts with which LLMs built the data and the prompt used for
 the comparison with LLMs. Braces mark the parts filled in for each call. No fixed prompt produced
 the \NCrossPicked{} cross-source combinations, which the coding assistant Claude wrote directly
-into a program, and no language model took part in the descriptions of the program-built
+into a program, and no LLM took part in the descriptions of the program-built
 cross-source cases, which follow English templates.
 
 \subsection*{Equation extraction (Gemini)}
@@ -509,8 +507,7 @@ Output only the description, no preamble or formatting.
 
 \subsection*{Rewriting the descriptions of cross-source cases (Claude Opus 4.8)}
 For each of the \NCrossReselected{} variants with reselected input and output variables and each of
-two original combinations whose descriptions did not match their outputs, the model received in
-JSON the description of the original case, the original output variables, the new output
+two original combinations whose descriptions did not match their outputs, the LLM received in JSON the description of the original case, the original output variables, the new output
 variables, and the original outputs that the new choice makes inputs (\texttt{now\_given}); for the
 two original combinations, the original and the new outputs coincide. Each variable came with its
 symbol and its definitions in the ground-truth equations. The system prompt reads as follows.
@@ -534,8 +531,8 @@ Return JSON: {"context": "<the rewritten description>"}.
 \end{Verbatim}
 
 \subsection*{Comparison with LLMs}
-The system instruction, the database, and the test case go to the model in this order. The
-database part is the same for every call, so it uses prompt caching. The model returns the
+The system instruction, the database, and the test case go to the LLM in this order. The
+database part is the same for every call, so it uses prompt caching. The LLM returns the
 equation identifiers as a JSON list.
 \begin{Verbatim}[fontsize=\scriptsize, breaklines=true, frame=single, baselinestretch=1]
 [system]

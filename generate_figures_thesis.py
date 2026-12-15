@@ -49,13 +49,20 @@ def save(fig, name, out_dir=None):
     print(f"saved {out / name}.png/.pdf")
 
 
-def _box(ax, data, positions, colors, widths=0.55):
-    """10 分割の値の箱ひげ＋ジッター散点（fig_v6_boxplot のスタイル踏襲）."""
+# 白黒で印刷しても見分けられるように、色のほかに斜線・線種・マーカーを変える。
+# 濃さの近い 2 色（一括の並べ直しの青と、学習つき逐次選択の緑）は、後者の箱に斜線を付ける。
+HATCH_LEARNED = "///"
+
+
+def _box(ax, data, positions, colors, widths=0.55, hatches=None):
+    """10 分割の値の箱ひげ＋ジッター散点（fig_v6_boxplot のスタイル踏襲）. hatches は箱ごとの斜線（なければ None）."""
     bp = ax.boxplot(data, positions=positions, widths=widths, patch_artist=True,
                     showfliers=False, medianprops=dict(color="black", lw=1.2))
-    for patch, c in zip(bp["boxes"], colors):
+    for patch, c, h in zip(bp["boxes"], colors, hatches or [None] * len(colors)):
         patch.set_facecolor(c)
         patch.set_alpha(0.85)
+        if h:
+            patch.set_hatch(h)
     rng = np.random.default_rng(0)
     for pos, vals in zip(positions, data):
         x = rng.normal(pos, 0.05, size=len(vals))
@@ -220,6 +227,7 @@ def split_balance(seed=42, out_dir=None, paper=False):
 MODES_MAIN = [("baseline_tfidf", "Baseline (classical IR)", C_BASE),
               ("proposed_static", "Proposed, static reranking", C_PROP),
               ("proposed_train", "Proposed, learned greedy", C_TRAIN)]
+HATCH_MAIN = {"proposed_train": HATCH_LEARNED}
 
 
 def _modes_main(method_name: str) -> list:
@@ -236,13 +244,14 @@ def method_comparison(method_name="Proposed", out_dir=None):
         for i, S in enumerate(("A", "B")):
             data = [[tab[S][mode][metric]["per_seed"][str(s)] for s in SEEDS] for mode, _, _ in MODES_MAIN]
             _box(ax, data, [centers[i] - 0.9, centers[i], centers[i] + 0.9], [c for _, _, c in MODES_MAIN],
-                 widths=0.62)
+                 widths=0.62, hatches=[HATCH_MAIN.get(mode) for mode, _, _ in MODES_MAIN])
         ax.set_xticks(centers)
         ax.set_xticklabels(["Setting A\n(1,731 cases)", "Setting B\n(synthesized, 1,000 cases)"], fontsize=10)
         ax.set_ylabel(metric, fontsize=11)
         ax.set_title(f"{tag} {metric}", fontsize=12)
         ax.grid(axis="y", alpha=0.3)
-    fig.legend(handles=[Patch(facecolor=c, alpha=0.85, label=lab) for _, lab, c in MODES_MAIN],
+    fig.legend(handles=[Patch(facecolor=c, alpha=0.85, label=lab, edgecolor="black", hatch=HATCH_MAIN.get(mode))
+                        for mode, lab, c in MODES_MAIN],
                fontsize=10, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.06), framealpha=1.0)
     fig.tight_layout()
     save(fig, "fig_method_comparison", out_dir)
@@ -254,7 +263,7 @@ def method_comparison(method_name="Proposed", out_dir=None):
 # ----------------------------------------------------------------------
 IN_ORDER = ["<=5", "6-10", "11-15", "16-20", ">=21"]
 IN_LABELS = ["≤5", "6–10", "11–15", "16–20", "≥21"]
-MARK = {"baseline_tfidf": "o-", "proposed_static": "s-", "proposed_train": "^-"}
+MARK = {"baseline_tfidf": "o-", "proposed_static": "s-", "proposed_train": "^--"}
 
 
 def characteristic(method_name="Proposed", out_dir=None):
@@ -291,6 +300,8 @@ MODES_MECH = [("reranker-7_Comp", "+ Complementarity", "#1a73e8"),
               ("reranker-7_Coh", "+ Coherence", "#188038"),
               ("reranker-7_Dom", "+ Domain agreement", "#9aa0a6"),
               ("reranker-10S", "All three", "#d93025")]
+STYLE_MECH = {"reranker-7_Comp": ("o", "-"), "reranker-7_Coh": ("s", "--"), "reranker-7_Dom": ("^", ":"),
+              "reranker-10S": ("D", "-.")}   # マーカー、線種
 
 
 def mechanism():
@@ -303,8 +314,9 @@ def mechanism():
             rows = me[key][mode]["MAP"]
             bins = [r["bin"] for r in rows]
             x = np.arange(len(rows)) + (j - 1.5) * 0.08
+            marker, linestyle = STYLE_MECH[mode]
             ax.errorbar(x, [r["mean_delta"] for r in rows], yerr=[r["std_delta"] for r in rows],
-                        marker="o", ms=4, lw=1.6, capsize=3, label=label, color=color)
+                        marker=marker, ls=linestyle, ms=5, lw=1.6, capsize=3, label=label, color=color)
         ax.axhline(0, color="black", lw=0.8)
         ax.set_xticks(np.arange(len(bins)))
         ax.set_xticklabels([("≥" + s[:-1]) if s.endswith("+") else s.replace("-", "–") for s in bins])
@@ -324,6 +336,7 @@ def mechanism():
 # ----------------------------------------------------------------------
 GREEDY_CONFIGS = [("static", "Static reranking", C_PROP), ("infer", "Greedy at inference", C_INFER),
                   ("train", "Learned greedy", C_TRAIN)]
+HATCH_GREEDY = {"train": HATCH_LEARNED}
 
 
 def greedy_3way():
@@ -334,13 +347,14 @@ def greedy_3way():
         for i, sub in enumerate(("all", "K>=8")):
             data = [[g[S][sub][mode]["MAP"]["per_seed"][str(s)] for s in SEEDS] for mode, _, _ in GREEDY_CONFIGS]
             _box(ax, data, [centers[i] - 0.9, centers[i], centers[i] + 0.9], [c for _, _, c in GREEDY_CONFIGS],
-                 widths=0.62)
+                 widths=0.62, hatches=[HATCH_GREEDY.get(mode) for mode, _, _ in GREEDY_CONFIGS])
         ax.set_xticks(centers)
         ax.set_xticklabels(["All cases", "Cases with eight or more\nground-truth equations"], fontsize=10)
         ax.set_title(title, fontsize=12)
         ax.grid(axis="y", alpha=0.3)
     axes[0].set_ylabel("MAP", fontsize=11)
-    fig.legend(handles=[Patch(facecolor=c, alpha=0.85, label=lab) for _, lab, c in GREEDY_CONFIGS],
+    fig.legend(handles=[Patch(facecolor=c, alpha=0.85, label=lab, edgecolor="black", hatch=HATCH_GREEDY.get(mode))
+                        for mode, lab, c in GREEDY_CONFIGS],
                fontsize=10, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.06), framealpha=1.0)
     fig.tight_layout()
     save(fig, "fig_greedy_3way")
@@ -419,6 +433,7 @@ def pfi():
 def n1_coverage(marks=(50, 200, 500, 1000), chosen=2000):
     d = json.load(open(K21 / "n1_coverage_w30-70.json"))
     col = {"A": "#2a78d6", "B": "#eb6834"}
+    line = {"A": "-", "B": "--"}   # 白黒でも見分けられるように線種も変える
     lab = {"A": f"Setting A ({d['settings']['A']['n_cases']:,} cases)",
            "B": f"Setting B (synthesized, {d['settings']['B']['n_cases']:,} cases)"}
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
@@ -426,7 +441,7 @@ def n1_coverage(marks=(50, 200, 500, 1000), chosen=2000):
                            (axes[1], "coverage", "(b) Candidate coverage")):
         for S in ("A", "B"):
             cur = d["settings"][S]["curve"]
-            ax.plot(cur["n1"], cur[key], color=col[S], lw=2, label=lab[S])
+            ax.plot(cur["n1"], cur[key], color=col[S], ls=line[S], lw=2, label=lab[S])
         for x in marks:
             ax.axvline(x, color="#888888", ls=":", lw=1)
             ax.text(x, 0.705, f" {x:,}", fontsize=8.5, color="#52514e", va="bottom")

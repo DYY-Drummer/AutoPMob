@@ -8,11 +8,10 @@ twins \citep{DigitalTwin} all rest on them. Tools such as MATLAB/Simulink \citep
 Plus \citep{aspen} let an engineer assemble a model quickly, but only for the unit operations and
 phenomena that their libraries cover. For a process outside those libraries, the engineer surveys
 papers, textbooks, and handbooks, collects the equations scattered across them, and refines a
-prototype model by trial and error. Modeling a new process is therefore slow, and it depends on the
-few experts who can read the literature of the field.
+prototype model by trial and error. Modeling a new process therefore demands labor and expertise.
 
-To free engineers from this work, an automated physical model builder, AutoPMoB, has been proposed
-\citep{AutoPMoBCSTR,AutoPMoBProto}. As Fig.~\ref{fig:overview}(a) shows, AutoPMoB collects
+To free engineers from this work, Kato and Kano proposed an automated physical model builder,
+AutoPMoB \citep{AutoPMoBCSTR,AutoPMoBProto}. As Fig.~\ref{fig:overview}(a) shows, AutoPMoB collects
 documents about a target process, extracts equations, variables, and experimental data from them,
 judges which extracted items are equivalent across documents, and reorganizes the equivalent items
 into the desired model. Component technologies exist for each step. For extraction, an annotation
@@ -62,8 +61,8 @@ against this need: information retrieval, equation discovery from numerical data
 large language models (LLMs), and mathematical information retrieval.
 
 \paragraph{Information retrieval and reranking} Classical information retrieval ranks the items of
-a collection by their relevance to a query \citep{Manning}: term-weighting schemes such as TF-IDF
-score lexical overlap \citep{Salton}, BM25 refines such scores \citep{BM25}, and latent semantic
+a collection by their relevance to a query \citep{Manning}: term-weighting schemes such as term frequency--inverse document frequency (TF-IDF) score
+lexical overlap \citep{Salton}, BM25 refines such scores \citep{BM25}, and latent semantic
 analysis absorbs vocabulary mismatch in a low-dimensional space \citep{LSA}. Modern systems add a
 second stage, in which a learned model, today typically a pretrained language model, reranks the
 candidates of a fast first-stage retriever \citep{BERT,BERTrerank}, and dense retrievers perform
@@ -94,11 +93,11 @@ candidate skeletons for symbolic regression.
 \paragraph{Generation by large language models} LLMs generate domain knowledge directly from a
 prompt \citep{GPT3}, so asking an LLM to write out the equations of the desired model is a natural
 alternative to retrieving them. Generation, however, carries no provenance: LLMs produce fluent
-output that no source supports \citep{Hallucination}, and a user cannot trace a generated equation
+output that no source supports \citep{Hallucination}, and an engineer cannot trace a generated equation
 to a source to check it. The check matters for physical models, whose equations are solved as one
 system, so that a single wrong equation can corrupt every variable connected to it. An LLM can
 instead select equations from a database, which keeps the link to the sources. The whole database
-must then fit the input limit of the model, every query pays for reading it, and the answers vary
+must then fit the input limit of the LLM, every query pays for reading it, and the answers vary
 between runs; \secref{sec:llmresults} compares \ours{} with LLMs used in this way.
 
 \paragraph{Mathematical information retrieval} This field searches for formulas with queries that
@@ -127,8 +126,7 @@ equation: its variable set, its domain label, and its text. A multilayer percept
 features of these attributes: seven compare a candidate with the query, and three, the set-aware
 features, compare it with a reference set of equations. The set-aware features ask whether the
 candidate supplies query variables that the reference set still lacks, whether it shares variables
-with the set, and whether it carries the same domain label. A learned greedy variant builds the
-ranking one equation at a time and compares each candidate with the equations already selected.
+with the set, and whether it carries the same domain label. A variant, learned greedy selection, builds the ranking one equation at a time and compares each candidate with the equations already selected.
 
 To evaluate the method, we built a database of \NEq{} equations: \NEqPdf{} that an LLM
 extracted from \NPdf{} PDF files of papers, textbooks, and reports, and \NEqRef{} that
@@ -156,7 +154,7 @@ The contributions of this study are fourfold:
   \item \ours, a two-stage retrieval method with attribute-conditioned evaluation that improves
     Recall@20 and mean average precision over classical retrieval in every split;
   \item an empirical account of the method: which features cause the improvement, where
-    sequential selection helps, why topical similarity adds little, and where the remaining errors
+    sequential selection helps, why topical closeness adds little, and where the remaining errors
     arise;
   \item a comparison with LLMs that read the whole database, which identifies the strengths and
     weaknesses of the two approaches in accuracy, cost, and repeatability and shows the potential

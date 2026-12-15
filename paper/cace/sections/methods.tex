@@ -39,11 +39,10 @@ returns every combination that meets the requirements. This study addresses the 
 from a large database built from many documents, choose the equations needed to build the desired
 model. \ours{} can therefore sit upstream of the combination method. Unlike that method, it also
 takes a description of the desired model, reads a context text for each equation, and ranks the
-equations that the description asks for above the rest. Finding the equations that concern the
-requested model does not by itself require context: in our benchmark, whose queries take their
+equations that the description asks for above the rest. Finding the equations that concern the desired model does not by itself require context: in our benchmark, whose queries take their
 variables from the symbols of the ground-truth equations, variable overlap decides most of the
 ranking (\secref{sec:mechanism}). Context is needed where variables cannot decide, as when several
-combinations meet the requirements and only the description tells which one the user wants, and
+combinations meet the requirements and only the description tells which one the engineer wants, and
 this study does not show that it helps there.
 
 A query is a triple $q = (c, \mathcal{I}, \mathcal{O})$, where the description $c$ states the
@@ -63,14 +62,14 @@ the desired model at the top and presents the top 20; the engineer assembles and
 from them.
 
 To evaluate the method, each case of the benchmark (\secref{sec:cases}) designates one ground-truth
-set $\mathcal{R}_q \subset \mathcal{E}$, the equations of the requested model,
+set $\mathcal{R}_q \subset \mathcal{E}$, the equations of the desired model,
 and we write $K = |\mathcal{R}_q|$ for their number. Every equation of the database carries an
 identifier. A presented equation is correct when its identifier belongs to $\mathcal{R}_q$ and
 incorrect otherwise; we judge no equivalence between equations.
 
 \subsection{Compared methods}\label{sec:compared}
 
-We compare \ours{} with a classical information-retrieval baseline, two variants of the
+We compare \ours{} with a classical retrieval baseline, two variants of the
 baseline with stronger text scorers, and two LLMs. Table~\ref{tab:inputs} lists the information each
 method uses.
 
@@ -102,9 +101,8 @@ term and one variable term,
   \label{eq:stage1}
 \end{equation}
 where $t_j$ joins the context text, the expression, and the domain label of equation $e_j$. The
-first term, the text similarity, compares the description with this text through
-term-frequency--inverse-document-frequency (TF-IDF) vectors \citep{Salton} over word unigrams and
-bigrams. The second term, the variable overlap, is the Jaccard similarity
+first term, the text similarity, compares the description with this text through TF-IDF vectors \citep{Salton} over word unigrams and bigrams. The second term, the I/O
+Jaccard, measures variable overlap by the Jaccard similarity
 $J(A, B) = |A \cap B| / |A \cup B|$ between the query variables and the variables of the equation.
 Ranking a collection by such a score is a classical information-retrieval method \citep{Manning};
 the baseline uses no learned model. Its weights decide how
@@ -122,7 +120,7 @@ identifiers of 20 equations for the desired model, from the most to the least li
 solved case (zero-shot). Each equation reaches it only as its identifier, its expression, and its
 domain label: the prompt with the database holds \NDbTokens{} tokens, and adding the variable
 definitions and the context texts would exceed the input limit of one million tokens. We withhold
-the sources, shuffle the order of the equations, and renumber their identifiers, because \ours{} does not read the sources and the synthesized ground truths prefer equations of one
+the sources, shuffle the order of the equations, and renumber their identifiers. \ours{} does not read the sources, and the synthesized ground truths prefer equations of one
 source, so the sources would give the LLMs alone a clue to the answer. The prompt states the first
 three requirements of \secref{sec:formulation} (\ref{app:prompts}). The models are Claude
 Opus~5.5 and Claude Haiku~5.5 \citep{ClaudeModels}, a large and a small model of one vendor, both
@@ -153,8 +151,7 @@ at hand. Table~\ref{tab:features} lists its ten features. Seven compare the quer
 equation: two read its text and measure the topical closeness of the description ($f_1$, $f_3$),
 one matches its domain label against the description ($f_7$), and four measure how its variable set
 relates to the query variables ($f_2$, $f_4$, $f_5$, $f_6$). The other three are the set-aware features that this
-study introduces. They compare the candidate with a reference set $R$: the top $m$ equations of
-Stage~1 in static reranking, and the equations already selected in sequential selection
+study introduces. They compare the candidate with a reference set $R$: the top $m$ equations of the first stage in static reranking, and the equations already selected in sequential selection
 (\secref{sec:seq}). A candidate that belongs to $R$ is compared with $R$ without itself.
 
 Complementarity $g_{\mathrm{Comp}}$ asks what the candidate adds: the fraction of query variables
@@ -167,8 +164,10 @@ consistency.
 
 \begin{table}[tbp]
 \centering
-\caption{Features of the reranker. $\mathcal{Q} = \mathcal{I} \cup \mathcal{O}$ is the set of query
-variables, $t_j$ the text of equation $e_j$, $R$ the reference set, and
+\caption{Features of the reranker. $c$ is the description of the query,
+$\mathcal{Q} = \mathcal{I} \cup \mathcal{O}$ the set of its input and output variables, $t_j$ the
+text and $\mathrm{dom}(e_j)$ the domain label of equation $e_j$, $J$ the Jaccard similarity,
+$\mathrm{svd}(\cdot)$ the projection onto the latent space, $R$ the reference set, and
 $V(R) = \bigcup_{e \in R} V(e)$. The group marks whether a feature reads variable overlap or
 topical closeness.}
 \label{tab:features}
@@ -184,7 +183,7 @@ $f_3$ & Latent similarity   & $\cos(\mathrm{svd}(c, \mathcal{Q}), \mathrm{svd}(t
 $f_4$ & Input coverage      & $|\mathcal{I} \cap V(e_j)| / |\mathcal{I}|$ & variable \\
 $f_5$ & Output coverage     & $|\mathcal{O} \cap V(e_j)| / |\mathcal{O}|$ & variable \\
 $f_6$ & Specificity         & $|\mathcal{Q} \cap V(e_j)| / |V(e_j)|$ & variable \\
-$f_7$ & Domain match        & $1$ if $\mathrm{dom}(e_j)$ occurs in $c$ or $c$ in $\mathrm{dom}(e_j)$ & topic \\
+$f_7$ & Domain match        & $1$ if $c$ or $\mathrm{dom}(e_j)$ contains the other, else $0$ & topic \\
 \midrule
 $g_{\mathrm{Comp}}$ & Complementarity  & $|(V(e_j) \cap \mathcal{Q}) \setminus V(R)| / |\mathcal{Q}|$ & variable \\
 $g_{\mathrm{Coh}}$  & Coherence        & $|V(e_j) \cap V(R)| / |V(e_j)|$ & variable \\
@@ -220,7 +219,7 @@ first-stage weights, $\gamma$, $n_{\mathrm{neg}}$, the number of epochs, and the
 
 \subsubsection{Sequential selection}\label{sec:seq}
 
-Static reranking fixes the reference set to the top $m$ equations of Stage~1 and scores all
+Static reranking fixes the reference set to the top $m$ equations of the first stage and scores all
 candidates in one pass. When a case has many ground-truth equations, the equations that rise to
 the top drift away from this fixed set. Sequential selection therefore replaces the reference set
 with the equations selected so far and selects one equation at a time. It first takes the candidate
@@ -231,11 +230,11 @@ static scores.
 
 Sequential selection comes in two variants that differ in how the MLP is trained. Greedy selection
 at inference uses the MLP trained for static reranking. Learned greedy selection trains the MLP on
-the sequential contexts instead, with teacher forcing: it orders the ground-truth equations among
-the candidates of a training case by their Stage-1 rank, $e^{+}_1, e^{+}_2, \dots$, treats
-$e^{+}_1, \dots, e^{+}_{t-1}$ as the equations already selected at step $t$, and adds the loss of
-Eq.~\eqref{eq:loss} for the next ground-truth equation $e^{+}_t$ with the features computed against
-that reference set; at the first step the reference set is that of static reranking. A case
+the sequential contexts instead, with teacher forcing. It orders the ground-truth equations among
+the candidates of a training case by their first-stage rank, $e^{+}_1, e^{+}_2, \dots$. At step
+$t$ it treats $e^{+}_1, \dots, e^{+}_{t-1}$ as the equations already selected and adds the loss of
+Eq.~\eqref{eq:loss} for the next ground-truth equation $e^{+}_t$, with the features computed against
+that reference set. At the first step the reference set is that of static reranking. A case
 contributes at most eight steps. Training thus asks the same question as
 inference: which equation to select next, given the ones already selected.
 
@@ -245,8 +244,8 @@ The validation cases of each split (\secref{sec:split}) chose the first-stage we
 the way of choosing incorrect candidates.
 We compared four pairs of first-stage weights, \StagePairs, by the
 Recall@20 of the validation cases. Their validation
-Recall@20 ranged only from \ValRecAMin{} to \ValRecAMax{} in Setting~A and from \ValRecBMin{} to
-\ValRecBMax{} in Setting~B, so we use the pair $(\WText, \WVar)$ in every split, whose candidate set
+Recall@20 ranged only from \ValRecAMin{} to \ValRecAMax{} in Setting~A (all cases) and from \ValRecBMin{} to
+\ValRecBMax{} in Setting~B (the synthesized cases alone; \secref{sec:setup}), so we use the pair $(\WText, \WVar)$ in every split, whose candidate set
 admits every ground-truth equation with the smallest $N_1$. In each split we set $N_1$ to the
 smallest number of candidates that holds every ground-truth equation of the training and validation
 cases, rounded up to the next thousand; this gives $N_1 = \NOne$ in all 10 splits, whereas the

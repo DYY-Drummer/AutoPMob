@@ -25,8 +25,9 @@ with BM25 and E5 ranked no better than the TF-IDF baseline --- Recall@20 of \Rec
 beat them, too, on every metric in all 10 splits (\ref{app:weights}).
 
 \begin{table}[tbp]\centering
-\caption{Overall comparison (mean $\pm$ SD over 10 stratified splits). The baseline ranks the whole
-database by the weighted sum of the TF-IDF text similarity and the variable overlap, with the
+\caption{Overall comparison (mean $\pm$ SD over 10 stratified splits). Setting~A holds all
+evaluation cases and Setting~B the synthesized cases alone. The baseline ranks the whole
+database by the weighted sum of the TF-IDF text similarity and the I/O Jaccard, with the
 weights chosen on the validation cases of each split.}
 \label{tab:overall}
 \footnotesize
@@ -67,7 +68,8 @@ Recall@20 grows from $\DiffRecInLow$ at five or fewer to $\DiffRecInHigh$ at 21 
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=\linewidth]{figures/fig_characteristic.pdf}
-\caption{Recall@20 (a, b) and MAP (c, d) in Setting~A by the number of ground-truth equations
+\caption{Recall@20 (a, b) and MAP (c, d) of the baseline and of \ours{} in Setting~A by the number
+of ground-truth equations
 (a, c) and by the number of input variables (b, d). Each point pools the test cases of the 10
 splits and carries no error bar; Fig.~\ref{fig:comparison} shows the spread across splits of the
 overall values.}
@@ -78,8 +80,8 @@ overall values.}
 
 We compared static reranking, greedy selection at inference, and learned greedy selection
 (\secref{sec:seq}) on the same 10 splits (Table~\ref{tab:greedy}; \thesisorpaper{Fig.~\ref{fig:greedy}}{\ref{app:bucket}} shows the
-spread across the splits). Recall@20 hardly differs
-among the three, because the top 20 already hold nearly every ground-truth equation; the strategies
+spread across the splits). Recall@20 rises only from \RecAProp{} to \RecAGreedy{} in Setting~A and from \RecBProp{} to
+\RecBGreedy{} in Setting~B, because the top 20 already hold nearly every ground-truth equation; the strategies
 differ in how they order the equations within the top 20. Greedy selection at inference beats
 static reranking in MAP by $\DiffMapAInferProp$ in Setting~A and $\DiffMapBInferProp$ in Setting~B,
 in all 10 splits of each. Learned greedy selection adds little to it: $\DiffMapAGreedyInfer$ in
@@ -93,7 +95,7 @@ $\DiffRPrecBEight$ (all 10 splits), and in Recall@20 by $\DiffRecAEight$ and $\D
 cases with many ground-truth equations, the cases that motivated it.
 
 \begin{table}[tbp]\centering
-\caption{The three selection strategies (mean over 10 splits). The rows ``eight or more'' average
+\caption{The three selection strategies of \ours{} (mean over 10 stratified splits). The rows ``eight or more'' average
 only the cases with eight or more ground-truth equations.}
 \label{tab:greedy}
 \small
@@ -118,13 +120,11 @@ Setting B & Recall@20 & \RecBProp & \RecBInfer & \RecBGreedy \\
 \ifthesis\movedfloat{fig_greedy}\fi
 
 Learned greedy selection trains with teacher forcing: during training the reference set holds
-ground-truth equations, whereas at inference it holds the model's own selections, which may include
-mistakes. This gap may explain why learning adds little to greedy selection at inference
-($\DiffMapAGreedyInfer$ and $\DiffMapBGreedyInfer$ in MAP). Training also adds the ground-truth
+ground-truth equations, whereas at inference it holds the MLP's own selections, which may include
+mistakes. This gap may explain why learning adds little to greedy selection at inference. Training also adds the ground-truth
 equations in one fixed order, that of their first-stage ranks. We compared no other order, such as
 the order in which the equations determine one another's variables, and no remedy for the gap, such
-as replacing some ground-truth equations of the reference set with the model's own selections
-during training.
+as replacing some ground-truth equations of the reference set with the MLP's own selections during training.
 
 \subsubsection{Comparison with LLMs}\label{sec:llmresults}
 
@@ -247,7 +247,7 @@ $(\WText, \WVar)$ --- $\DiffRecATotal$ in Recall@20 and $\DiffMapATotal$ in MAP 
 growing the feature set of the reranker, retraining it at every step, and evaluating it on the same
 10 splits.
 \begin{enumerate}
-  \item Learning the weights: a reranker that reads only the two Stage-1 terms, $f_1$ and $f_2$,
+  \item Learning the weights: a reranker that reads only the two first-stage terms, $f_1$ and $f_2$,
     moves Recall@20 from \RecASameW{} to \RecARTwo{} and MAP from \MapASameW{} to \MapARTwo, and
     beats the baseline in only \WinsRecStepOne{} of the 10 splits in Recall@20 and \WinsMapStepOne{} in
     MAP. Relearning how to weight the two terms does not raise the accuracy.
@@ -275,8 +275,8 @@ splits (\thesisorpaper{Fig.~\ref{fig:mechanism}}{\ref{app:bucket}}).
 
 \subsubsection{Permutation importance and single-feature AUC}\label{sec:nullresult}
 
-Permutation feature importance measures, without retraining, how much the trained model relies on
-each feature. We fixed the trained ten-feature model, shuffled the values of one feature among the
+Permutation feature importance measures, without retraining, how much the trained reranker relies on
+each feature. We fixed the trained ten-feature reranker, shuffled the values of one feature among the
 candidates of each test case, and measured Recall@20 and MAP, averaging over \NPerm{} shuffles
 (Fig.~\ref{fig:pfi}). Shuffling the six variable-overlap features ($f_2$, $f_4$--$f_6$,
 $g_{\mathrm{Comp}}$, $g_{\mathrm{Coh}}$) together lowers Recall@20 from \RecAProp{} to \PfiRecVar{}
@@ -284,7 +284,7 @@ and MAP from \MapAProp{} to \PfiMapVar, in all 10 splits. Among single features,
 most: shuffling it alone lowers Recall@20 to \PfiRecSpec. Shuffling the four topic features ($f_1$,
 $f_3$, $f_7$, $g_{\mathrm{Dom}}$) together leaves Recall@20 at \PfiRecTopic{} and MAP at
 \PfiMapTopic; the drops, \PfiDropRecTopic{} and \PfiDropMapTopic, are small but appear in all 10
-splits. Ablation, which retrains the model, and permutation importance, which does not, agree:
+splits. Ablation, which retrains the reranker, and permutation importance, which does not, agree:
 the features that read variable overlap decide most of the accuracy.
 
 \begin{figure}[tbp]\centering
@@ -317,11 +317,12 @@ incorrect equations drawn either from the whole database or from the candidates
 (Table~\ref{tab:auc}). Within the candidates, the AUC is \AucCandIoJac{} for the I/O Jaccard and
 \AucCandSpec{} for specificity, above the \AucCandLatent{} of the latent similarity and the
 \AucCandText{} of the text similarity. The topic features do separate the ground-truth equations,
-but less sharply than features the model already has.
+but less sharply than features the reranker already has.
 
 \begin{table}[tbp]\centering
 \caption{How well one feature alone separates the ground-truth equations from the incorrect ones
-(AUC; mean $\pm$ standard error over the cases of Setting~A). The columns differ in where the
+(area under the receiver-operating-characteristic curve, AUC; mean $\pm$ standard error over the
+cases of Setting~A). The columns differ in where the
 incorrect equations come from.}
 \label{tab:auc}
 \small
@@ -388,8 +389,7 @@ The cause lies in how the second stage fills a list of 20 equations. Its stronge
 specificity, favors the equations that hold only query variables: of two listed equations with
 different specificity, the one with the higher value stands above the other in
 \PctPairsInOrderA\% of the pairs. In this benchmark such equations include nearly every
-ground-truth equation, because the query lists every variable of the ground truth in
-\NReqThreeTrivial{} of the \NCases{} cases. Where the database holds more than 20 such equations
+ground-truth equation (\secref{sec:mechanism}). Where the database holds more than 20 such equations
 for a query, 20 places cannot take them all, and the other features, which must choose among them,
 choose poorly; a list then holds \NOneInListOverA{} such equations on average, beside equations of
 lower specificity. The four features that compare the variables of an equation with the query take
