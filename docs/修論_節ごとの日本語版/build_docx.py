@@ -6,9 +6,12 @@ usage: python3 build_docx.py 原稿.md 出力.docx
 (2) pandoc で Word に変換する（数式は Word の数式になる）、(3) 表の罫線と文字の大きさを整える。
 python-docx と pandoc を使う。リポジトリのフォルダーで実行すると python-docx が使える。
 """
+import copy
+import re
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -86,6 +89,8 @@ def style_reference(path: Path) -> None:
     para("Heading 1", 14, bold=True, east=GOTHIC, latin=SANS, before=18, after=6, line=1.2, keep_next=True)
     para("Heading 2", 12, bold=True, east=GOTHIC, latin=SANS, before=12, after=4, line=1.2, keep_next=True)
     para("Heading 3", 11, bold=True, east=GOTHIC, latin=SANS, before=9, after=3, line=1.2, keep_next=True)
+    # a minor heading without a number, on its own line (the \\paragraph of the English text)
+    para("Heading 4", BODY_PT, bold=True, east=GOTHIC, latin=SANS, before=7, after=1, line=1.2, keep_next=True)
     para("Table Caption", 9.5, before=8, after=3, line=1.2, keep_next=True)
     # a figure: the picture is centered and stays with its caption, which is set below it
     para("Captioned Figure", BODY_PT, before=8, align=WD_ALIGN_PARAGRAPH.CENTER, keep_next=True)
@@ -208,8 +213,257 @@ def page_numbers(document) -> None:
             run.text = text
 
 
+TABLE_PT = 9.5
+TBLPR_ORDER = ("w:tblStyle", "w:tblpPr", "w:tblOverlap", "w:bidiVisual", "w:tblStyleRowBandSize",
+               "w:tblStyleColBandSize", "w:tblW", "w:jc", "w:tblCellSpacing", "w:tblInd", "w:tblBorders", "w:shd",
+               "w:tblLayout", "w:tblCellMar", "w:tblLook", "w:tblCaption", "w:tblDescription")
+TCPR_ORDER = ("w:cnfStyle", "w:tcW", "w:gridSpan", "w:hMerge", "w:vMerge", "w:tcBorders", "w:shd", "w:noWrap",
+              "w:tcMar", "w:textDirection", "w:tcFitText", "w:vAlign", "w:hideMark")
+CELL_MARGIN = 70            # twips, left and right
+SPLIT = "：："              # in a header cell: group：：item, for a header of two rows
+
+
+def put(parent, el, order) -> None:
+    """Put a child where the schema wants it, in place of an older child of the same kind."""
+    for old in parent.findall(el.tag):
+        parent.remove(old)
+    rank = {qn(tag): i for i, tag in enumerate(order)}
+    for child in parent:
+        if rank.get(child.tag, -1) > rank[el.tag]:
+            child.addprevious(el)
+            return
+    parent.append(el)
+
+
+def make(tag: str, **attrs) -> OxmlElement:
+    el = OxmlElement(tag)
+    for k, v in attrs.items():
+        el.set(qn("w:" + k), str(v))
+    return el
+
+
+def cell_text(tc) -> str:
+    """The text of a cell, paragraph by paragraph (equations count by their characters)."""
+    return "\n".join("".join(t.text or "" for t in p.iter(qn("w:t"), qn("m:t"))) for p in tc.findall(qn("w:p")))
+
+
+def set_cell_text(tc, text: str) -> None:
+    p = tc.find(qn("w:p"))
+    for child in list(p):
+        if child.tag != qn("w:pPr"):
+            p.remove(child)
+    if text:
+        Paragraph(p, None).add_run(text)
+
+
+def tcpr_of(tc):
+    tcpr = tc.find(qn("w:tcPr"))
+    if tcpr is None:
+        tcpr = OxmlElement("w:tcPr")
+        tc.insert(0, tcpr)
+    return tcpr
+
+
+def span_of(tc) -> int:
+    span = tcpr_of(tc).find(qn("w:gridSpan"))
+    return int(span.get(qn("w:val"))) if span is not None else 1
+
+
+def split_header(tbl) -> None:
+    """A header row whose cells read `group：：item` becomes two rows: the group over its columns, the items below.
+
+    A header cell without the mark spans both rows.
+    """
+    rows = tbl.findall(qn("w:tr"))
+    cells = rows[0].findall(qn("w:tc"))
+    texts = [cell_text(tc) for tc in cells]
+    if sum(SPLIT in s for s in texts) < 2:
+        return
+    top = copy.deepcopy(rows[0])
+    rows[0].addprevious(top)
+    top_cells = top.findall(qn("w:tc"))
+    previous = None   # (group, the cell of the upper row that spans it)
+    for upper, lower, text in zip(top_cells, cells, texts):
+        if SPLIT not in text:
+            put(tcpr_of(upper), make("w:vMerge", val="restart"), TCPR_ORDER)
+            put(tcpr_of(lower), make("w:vMerge"), TCPR_ORDER)
+            set_cell_text(lower, "")
+            previous = None
+            continue
+        group, item = text.split(SPLIT, 1)
+        set_cell_text(lower, item)
+        if previous and previous[0] == group:
+            put(tcpr_of(previous[1]), make("w:gridSpan", val=span_of(previous[1]) + 1), TCPR_ORDER)
+            top.remove(upper)
+        else:
+            set_cell_text(upper, group)
+            previous = (group, upper)
+
+
+def em_width(text: str) -> float:
+    """A rough width of a line of text in em (Times New Roman with a Japanese Mincho font)."""
+    total, before = 0.0, None
+    for ch in text:
+        wide = unicodedata.east_asian_width(ch) in ("W", "F")
+        if wide:
+            w = 1.0
+        elif ch.isupper():
+            w = 0.72
+        elif ch.isdigit():
+            w = 0.5
+        elif ch.islower():
+            w = 0.5
+        elif ch in "  ":
+            w = 0.27
+        elif ch in ".,:;'|":
+            w = 0.28
+        elif ch in "()[]-/":
+            w = 0.36
+        elif ch in "@%":
+            w = 0.92
+        elif ch in "​":
+            w = 0.0
+        else:
+            w = 0.6
+        # Word puts a quarter of an em between Japanese and Latin text
+        if before is not None and wide != before and ch not in " 　（）「」，．：" and w:
+            total += 0.25
+        total += w
+        before = wide
+    return total
+
+
+def chunk_width(text: str) -> float:
+    """The widest piece that cannot be broken: a Latin word, or one Japanese character."""
+    pieces = re.findall(r"[^\s　-鿿＀-￯]+[-/]?|[　-鿿＀-￯]", text)
+    return max((em_width(piece) for piece in pieces), default=0.0)
+
+
+def fit_columns(tbl) -> None:
+    """Fixed column widths over the full text width, so that every program breaks the cells in the same way.
+
+    A column gets the width of its longest cell when the page allows it. When it does not, a long header takes two
+    lines first; if that is not enough, the narrow columns keep their width and the widest ones share what is left,
+    so a label never loses only its last character.
+    """
+    em = TABLE_PT * 20                       # twips
+    pad = 2 * CELL_MARGIN + 50
+    rows = tbl.findall(qn("w:tr"))
+    ncol = max(sum(span_of(tc) for tc in tr.findall(qn("w:tc"))) for tr in rows)
+    body, head, least = [0.0] * ncol, [0.0] * ncol, [0.0] * ncol
+    for tr in rows:
+        is_head = tr.find(qn("w:trPr")) is not None and tr.find(qn("w:trPr")).find(qn("w:tblHeader")) is not None
+        col = 0
+        for tc in tr.findall(qn("w:tc")):
+            span = span_of(tc)
+            if span == 1:
+                lines = cell_text(tc).split("\n")
+                full = max(em_width(line) for line in lines) * 1.06 * em + pad
+                piece = max(chunk_width(line) for line in lines) * 1.06 * em + pad
+                if is_head:
+                    head[col] = max(head[col], full)
+                else:
+                    body[col] = max(body[col], full)
+                least[col] = max(least[col], piece)
+            col += span
+    total = int(TEXT_WIDTH.twips)
+    # a short header (six Japanese characters or fewer) is never broken; a longer one may take two lines
+    short = 6.2 * 1.06 * em + pad
+    floor = [max(b, h if h <= short else max(m, h / 2 + pad / 2)) for b, h, m in zip(body, head, least)]
+    wish = [max(b, h) for b, h in zip(body, head)]
+
+    def fill(base, target, room):
+        """Raise the columns from base toward target, the smallest gaps first, with the room that is left."""
+        out, gaps = list(base), sorted(range(ncol), key=lambda j: target[j] - base[j])
+        while gaps:
+            j, share = gaps[0], room / len(gaps)
+            gap = target[j] - base[j]
+            if gap <= share:
+                out[j] += gap
+                room -= gap
+                gaps.pop(0)
+            else:
+                for k in gaps:
+                    out[k] += share
+                return out, 0.0
+        return out, room
+
+    if sum(floor) <= total:
+        widths, room = fill(floor, wish, total - sum(floor))
+        widths = [w + room / ncol for w in widths]
+    else:
+        # the narrow columns keep their width; the widest ones share what is left
+        widths, _ = fill([0.0] * ncol, floor, float(total))
+    widths = [int(round(w)) for w in widths]
+    widths[-1] += total - sum(widths)
+    tblpr = tbl.tblPr
+    put(tblpr, make("w:tblW", w=total, type="dxa"), TBLPR_ORDER)
+    put(tblpr, make("w:tblLayout", type="fixed"), TBLPR_ORDER)
+    grid = tbl.find(qn("w:tblGrid"))
+    for old in list(grid):
+        grid.remove(old)
+    for w in widths:
+        grid.append(make("w:gridCol", w=w))
+    for tr in rows:
+        col = 0
+        for tc in tr.findall(qn("w:tc")):
+            span = span_of(tc)
+            put(tcpr_of(tc), make("w:tcW", w=sum(widths[col:col + span]), type="dxa"), TCPR_ORDER)
+            col += span
+
+
+def format_table(tbl) -> None:
+    """Rules above and below the table and under its header; smaller type; the rows stay on one page."""
+    split_header(tbl)
+    # a little space between the rule under the table and the text that follows
+    after = tbl.getnext()
+    if after is not None and after.tag == qn("w:p"):
+        Paragraph(after, None).paragraph_format.space_before = Pt(8)
+    tblpr = tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    for tag, size in (("w:top", 8), ("w:left", 0), ("w:bottom", 8), ("w:right", 0), ("w:insideH", 0), ("w:insideV", 0)):
+        borders.append(border(tag, size))
+    put(tblpr, borders, TBLPR_ORDER)
+    # narrower side margins in the cells, so that a value with its deviation stays on one line
+    margins = OxmlElement("w:tblCellMar")
+    for tag in ("w:left", "w:right"):
+        margins.append(make(tag, w=CELL_MARGIN, type="dxa"))
+    put(tblpr, margins, TBLPR_ORDER)
+    rows = tbl.findall(qn("w:tr"))
+    heads = [tr for tr in rows
+             if tr.find(qn("w:trPr")) is not None and tr.find(qn("w:trPr")).find(qn("w:tblHeader")) is not None]
+    for i, tr in enumerate(rows):
+        for tc in tr.findall(qn("w:tc")):
+            tcpr = tcpr_of(tc)
+            last_head = bool(heads) and tr is heads[-1]
+            group = tr in heads and not last_head and span_of(tc) > 1     # a group over its columns
+            if last_head or group or (not heads and i == 0):
+                tcb = OxmlElement("w:tcBorders")
+                tcb.append(border("w:bottom", 4))
+                put(tcpr, tcb, TCPR_ORDER)
+            if tr in heads:
+                put(tcpr, make("w:vAlign", val="bottom"), TCPR_ORDER)
+            for p_el in tc.findall(qn("w:p")):
+                p = Paragraph(p_el, None)
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER if group else WD_ALIGN_PARAGRAPH.LEFT
+                # keep the rows on one page (all but the last row stay with the next)
+                p.paragraph_format.keep_with_next = i < len(rows) - 1
+                for run in p.runs:
+                    run.font.size = Pt(TABLE_PT)
+                # Word centers a paragraph that holds nothing but an equation; a zero-width space keeps it inline
+                if p_el.find(qn("m:oMath")) is not None and not p.runs:
+                    p.add_run("​").font.size = Pt(TABLE_PT)
+        trpr = tr.find(qn("w:trPr"))
+        if trpr is None:
+            trpr = OxmlElement("w:trPr")
+            tr.insert(0, trpr)
+        if trpr.find(qn("w:cantSplit")) is None:
+            trpr.insert(0, OxmlElement("w:cantSplit"))
+    fit_columns(tbl)
+
+
 def finish(path: Path) -> None:
-    """Rules above and below the table and under its header row; smaller type in the cells; A4 page."""
+    """A4 page, Japanese layout, page numbers, equation numbers, tables, reference list."""
     d = docx.Document(str(path))
     set_page(d)
     japanese_layout(d)
@@ -222,59 +476,15 @@ def finish(path: Path) -> None:
     for prev, cur, nxt in zip(paragraphs, paragraphs[1:], paragraphs[2:]):
         if prev.style.name.startswith("Heading") and nxt.text.startswith("["):
             cur.paragraph_format.keep_with_next = True
+    # an entry of the reference list is set flush left: a long URL would otherwise stretch the spaces of its line
+    in_references = False
+    for par in paragraphs:
+        if par.style.name == "Heading 1":
+            in_references = par.text.strip() == "参考文献"
+        elif in_references and re.match(r"\[\d+\]", par.text):
+            par.alignment = WD_ALIGN_PARAGRAPH.LEFT
     for table in d.tables:
-        # a little space between the rule under the table and the text that follows
-        after = table._tbl.getnext()
-        if after is not None and after.tag == qn("w:p"):
-            Paragraph(after, None).paragraph_format.space_before = Pt(8)
-        tblpr = table._tbl.tblPr
-        for old in tblpr.findall(qn("w:tblBorders")):
-            tblpr.remove(old)
-        borders = OxmlElement("w:tblBorders")
-        for tag, size in (("w:top", 8), ("w:left", 0), ("w:bottom", 8), ("w:right", 0), ("w:insideH", 0), ("w:insideV", 0)):
-            borders.append(border(tag, size))
-        # the schema fixes the order of the children of w:tblPr: the borders come before these
-        later = [c for c in tblpr if c.tag in {qn(t) for t in ("w:shd", "w:tblLayout", "w:tblCellMar", "w:tblLook",
-                                                              "w:tblCaption", "w:tblDescription")}]
-        if later:
-            later[0].addprevious(borders)
-        else:
-            tblpr.append(borders)
-        # narrower side margins in the cells, so that a value with its deviation stays on one line
-        for old in tblpr.findall(qn("w:tblCellMar")):
-            tblpr.remove(old)
-        margins = OxmlElement("w:tblCellMar")
-        for tag in ("w:left", "w:right"):
-            side = OxmlElement(tag)
-            side.set(qn("w:w"), "70")
-            side.set(qn("w:type"), "dxa")
-            margins.append(side)
-        after_margins = [c for c in tblpr if c.tag in {qn(t) for t in ("w:tblLook", "w:tblCaption", "w:tblDescription")}]
-        if after_margins:
-            after_margins[0].addprevious(margins)
-        else:
-            tblpr.append(margins)
-        for i, row in enumerate(table.rows):
-            for cell in row.cells:
-                if i == 0:
-                    tcpr = cell._tc.get_or_add_tcPr()
-                    for old in tcpr.findall(qn("w:tcBorders")):
-                        tcpr.remove(old)
-                    tcb = OxmlElement("w:tcBorders")
-                    tcb.append(border("w:bottom", 4))
-                    tcpr.append(tcb)
-                for p in cell.paragraphs:
-                    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-                    # keep the rows on one page (all but the last row stay with the next)
-                    p.paragraph_format.keep_with_next = i < len(table.rows) - 1
-                    for run in p.runs:
-                        run.font.size = Pt(9.5)
-                    # Word centers a paragraph that holds nothing but an equation; a zero-width space keeps it inline
-                    if p._p.find(qn("m:oMath")) is not None and not p.runs:
-                        p.add_run("\u200b").font.size = Pt(9.5)
-            trpr = row._tr.get_or_add_trPr()
-            if trpr.find(qn("w:cantSplit")) is None:
-                trpr.append(OxmlElement("w:cantSplit"))
+        format_table(table._tbl)
     d.save(str(path))
 
 

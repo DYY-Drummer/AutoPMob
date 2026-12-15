@@ -54,20 +54,20 @@ TRACE は，両 Setting の全10分割において，Recall@20 でベースラ�
 
 表\ref{tab:llm}に，静的再ランキングおよびベースラインと，2つの LLM の比較を示す．Setting A の Recall@20 は，TRACE が\RecAProp{}，Claude Opus 5.5 が\RecAOpus{}，Claude Haiku 5.5 が\RecAHaiku{}であった．TRACE は，両 Setting の全10分割において，Recall@20 と MAP@20 で2つの LLM を上回った．Setting A における Opus 5.5 との差は，平均で Recall@20 が\GapRecAOpusProp{}，MAP@20 が\GapMapTwAOpusProp{}である．Opus 5.5 は，両 Setting の全10分割において，両指標でベースラインを上回った．その差は，Setting A で Recall@20 が\GapRecAOpusBase{}，MAP@20 が\GapMapTwAOpusBase{}，Setting B で\GapRecBOpusBase{}と\GapMapTwBOpusBase{}である．Haiku 5.5 は，全10分割において，両指標でベースラインを下回った．
 
-| 手法 | Setting A：Recall@20 | Setting A：MAP@20 | Setting B：Recall@20 | Setting B：MAP@20 |
+| 手法 | Setting A：：Recall@20 | Setting A：：MAP@20 | Setting B：：Recall@20 | Setting B：：MAP@20 |
 |:------------------------------|:------------------|:------------------|:------------------|:------------------|
 | ベースライン | \RecABase{} ± \RecABaseSD{} | \MapTwABase{} ± \MapTwABaseSD{} | \RecBBase{} ± \RecBBaseSD{} | \MapTwBBase{} ± \MapTwBBaseSD{} |
 | TRACE（静的再ランキング） | \RecAProp{} ± \RecAPropSD{} | \MapTwAProp{} ± \MapTwAPropSD{} | \RecBProp{} ± \RecBPropSD{} | \MapTwBProp{} ± \MapTwBPropSD{} |
 | Claude Opus 5.5 | \RecAOpus{} ± \RecAOpusSD{} | \MapTwAOpus{} ± \MapTwAOpusSD{} | \RecBOpus{} ± \RecBOpusSD{} | \MapTwBOpus{} ± \MapTwBOpusSD{} |
 | Claude Haiku 5.5 | \RecAHaiku{} ± \RecAHaikuSD{} | \MapTwAHaiku{} ± \MapTwAHaikuSD{} | \RecBHaiku{} ± \RecBHaikuSD{} | \MapTwBHaiku{} ± \MapTwBHaikuSD{} |
 
-: 表\ref{tab:llm}　LLM との比較（10通りの層化分割の平均 ± 標準偏差）．LLM は各ケースに3回回答し，ケースの値は3回の回答の平均とした．
+: 表\ref{tab:llm}　LLM との比較（10通りの層化分割の平均 ± 標準偏差）．LLM は各ケースに3回回答し，ケースの値は3回の回答の平均とした．LLM は20式だけを返すので，MAP ではなく MAP@20 を用いた．
 
 Setting A のテスト用ケースのうち，訓練用ケースと正解数式を共有しないケース（\ref{sec:split}節）では，TRACE は Recall@20 が\RecANoShareProp{}，MAP@20 が\MapTwANoShareProp{}であり，全10分割においてベースラインと2つの LLM を上回った（付録\ref{app:overlap}）．なお，テスト用ケースと数式を共有する訓練用ケースを除いて再ランキングのモデルを学習し直すことは，行っていない．
 
 表\ref{tab:llmkind}に，Setting A をファミリー別に分けた結果を示す．1つの分割のテスト用ケースは，Single-source が\NTestSingleMin{}件から\NTestSingleMax{}件，Cross-source が\NTestCrossMin{}件から\NTestCrossMax{}件，合成が\NTestSynthMin{}件から\NTestSynthMax{}件である．どのファミリーでも，Opus 5.5 は TRACE を下回った．差は Single-source ケースで最も小さく（Recall@20 で\LeadRecSingle{}，MAP@20 で\LeadMapTwSingle{}），Cross-source ケース（\LeadRecCross{}と\LeadMapTwCross{}）と合成ケース（\LeadRecSynth{}と\LeadMapTwSynth{}）で大きかった．ベースラインと比べると，Opus 5.5 は，合成ケースでは両指標で上回り，Single-source ケースでは両指標で下回り，Cross-source ケースでは MAP@20 で上回ったが Recall@20 で下回った．Haiku 5.5 は，どのファミリーでもベースラインを下回り，Cross-source ケースの Recall@20 は\RecCrossHaiku{}であった．
 
-| 手法 | Single-source：Recall@20 | Single-source：MAP@20 | Cross-source：Recall@20 | Cross-source：MAP@20 | 合成：Recall@20 | 合成：MAP@20 |
+| 手法 | Single-source：：Recall@20 | Single-source：：MAP@20 | Cross-source：：Recall@20 | Cross-source：：MAP@20 | 合成：：Recall@20 | 合成：：MAP@20 |
 |:------------|:----------|:----------|:----------|:----------|:----------|:----------|
 | ベースライン | \RecSingleBase{} ± \RecSingleBaseSD{} | \MapTwSingleBase{} ± \MapTwSingleBaseSD{} | \RecCrossBase{} ± \RecCrossBaseSD{} | \MapTwCrossBase{} ± \MapTwCrossBaseSD{} | \RecSynthBase{} ± \RecSynthBaseSD{} | \MapTwSynthBase{} ± \MapTwSynthBaseSD{} |
 | TRACE | \RecSingleProp{} ± \RecSinglePropSD{} | \MapTwSingleProp{} ± \MapTwSinglePropSD{} | \RecCrossProp{} ± \RecCrossPropSD{} | \MapTwCrossProp{} ± \MapTwCrossPropSD{} | \RecSynthProp{} ± \RecSynthPropSD{} | \MapTwSynthProp{} ± \MapTwSynthPropSD{} |
