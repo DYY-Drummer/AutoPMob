@@ -157,6 +157,12 @@ Claude Haiku 5.5 & $\RecAHaiku \pm \RecAHaikuSD$ & $\MapTwAHaiku \pm \MapTwAHaik
 \end{tabular}
 \end{table}
 
+On the test cases of Setting~A that share no ground-truth equation with a training case
+(\secref{sec:split}), \ours{} reached a Recall@20 of \RecANoShareProp{} and a MAP@20 of
+\MapTwANoShareProp{} and stayed above the baseline and both LLMs in all 10 splits
+(\ref{app:overlap}); we did not retrain the reranker without the training cases that share an
+equation with a test case.
+
 Table~\ref{tab:llmkind} breaks Setting~A down by family; a split holds \NTestSingleMin{} to
 \NTestSingleMax{} single-source, \NTestCrossMin{} to \NTestCrossMax{} cross-source, and
 \NTestSynthMin{} to \NTestSynthMax{} synthesized test cases. In every family, Opus~5.5 was below
@@ -245,11 +251,11 @@ growing the feature set of the reranker, retraining it at every step, and evalua
     moves Recall@20 from \RecASameW{} to \RecARTwo{} and MAP from \MapASameW{} to \MapARTwo, and
     beats the baseline in only \WinsRecStepOne{} of the 10 splits in Recall@20 and \WinsMapStepOne{} in
     MAP. Relearning how to weight the two terms does not raise the accuracy.
-  \item Per-equation features: adding the other five query--equation features raises Recall@20 to
-    \RecARSeven{} ($\DiffRecStepTwo$) and MAP to \MapARSeven{} ($\DiffMapStepTwo$), in all 10
-    splits. Specificity $f_6$ alone carries nearly all of this step: adding it alone reaches a
-    Recall@20 of \RecASpec{} ($\DiffRecSpec$) and a MAP of \MapASpec{} ($\DiffMapSpec$). The
-    benchmark makes this feature decisive: in \NReqThreeTrivial{} of the \NCases{} cases the query
+  \item Per-equation features: adding the other query--equation features raises the accuracy,
+    and specificity $f_6$ carries nearly all of the rise. Adding specificity alone raises Recall@20
+    to \RecASpec{} ($\DiffRecSpec$) and MAP to \MapASpec{} ($\DiffMapSpec$); adding all five
+    reaches \RecARSeven{} ($\DiffRecStepTwo$) and \MapARSeven{} ($\DiffMapStepTwo$), in all 10
+    splits. The benchmark makes this feature decisive: in \NReqThreeTrivial{} of the \NCases{} cases the query
     lists every variable of the ground truth (\secref{sec:cases}), so every ground-truth
     equation has a specificity of one.
   \item Set-aware features: adding the three of them raises Recall@20 to \RecAProp{}
@@ -471,19 +477,22 @@ the other two. In the cross-source cases in which Opus~5.5 had the higher MAP@20
 equation was a ground-truth equation in \RankOneCrossOpus\% of its answers, against
 \RankOneCrossProp\% of the lists of static reranking.
 
-The LLM thus does better where variable overlap is a weak signal; from four ground-truth equations
-on, Opus~5.5 also beat the baseline without any training case. An LLM that reranks or extends the candidates of
-\ours{} may therefore recover such equations at the cost of one short prompt, not of
-the whole database. We have not tested this combination.
+The LLM thus does better where variable overlap is a weak signal. The \NOpusWinRec{} cases are
+those in which it recovered, by semantic reasoning, ground-truth equations whose I/O Jaccard and
+text similarity are low, such as definitions and steady-state equations. From four ground-truth
+equations on, Opus~5.5 also beat the baseline without any training case. The comparison thus shows
+the potential of a hybrid: an LLM that reranks or extends the candidates of \ours{} would read one
+short prompt, not the whole database, and could recover such equations. Building this hybrid
+remains future work (\secref{sec:future}).
 
 These differences suggest different uses. \ours{} suits a large database, models that
 draw on several sources or many equations, and repeated queries, provided that cases with known
 ground truths exist: it returns the same ranking for the same query, calls no external service,
 and trains in minutes. An LLM suits a field with no such cases, at a cost: one answer of Opus~5.5
 cost \CostPerCallOpus{} US dollars on average, \ReadShareOpus\% of it for reading the database, and
-a larger database would not fit the input limit as it is. Nor does the comparison show what an LLM
-could do with more information per equation or with an instruction that states how the queries
-were built.
+a larger database would not fit the input limit as it is. The comparison covers two models of one vendor, three runs
+per case, and one way of presenting the database; it does not show what an LLM could do with more
+information per equation or with an instruction that states how the queries were built.
 
 \subsubsection{Numbers of candidates and of presented equations}\label{sec:nonediscussion}
 

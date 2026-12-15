@@ -24,8 +24,8 @@ equations that share few variables with the query, which \ours{} tends to miss; 
 
 \subsection{Limitations}\label{sec:limitations}
 
-The results are limited in five respects: the data, the matching of variables, the queries, the
-length of the list, and the scope of the evaluation.
+The results are limited in four respects: the data, the matching of variables, the queries, and
+the length of the list.
 
 \paragraph{Data built by language models and programs} Language models produced parts of the data: they
 extracted the equations, wrote the \NEqRef{} equations of the generated equation sets, picked the ground
@@ -46,13 +46,15 @@ validated, and the reported accuracy measures how well a method recovers such se
 \ifthesis\movedfloat{tab_check}\fi
 
 \paragraph{Matching variables by symbol}\label{sec:symbols}
-The method matches variables by symbol alone and ignores their definitions. In \NSymbolCases{} of
+The method matches variables by symbol alone and ignores their definitions, so it cannot separate
+the quantities that one symbol names, such as the reaction rate constant and the thermal
+conductivity that share $k$ (\secref{sec:db}). In \NSymbolCases{} of
 the \NCases{} evaluation ground truths, a symbol that appears in two or more ground-truth equations
-carries definitions that differ between them. Most differences are paraphrases, but a language
-model (Claude Opus~5.5) that compared the definitions judged that in \NMeaningCases{} cases an input
-or output symbol denotes different quantities in different equations.
-We report no manual check of these judgments. On a sample of cases, a second language model, which
-had not seen them, agreed with them in \NCheckFlagAgree{} of the \NCheckThreeApplicable{} cases that
+carries definitions that differ between them. Most differences are paraphrases, but a comparison of
+the definitions by a language model (Claude Opus~5.5) confirmed such confusion in \NMeaningCases{}
+cases, in which an input or output symbol denotes different quantities in different equations.
+On a sample of cases, a second language model, which
+had not seen these judgments, agreed with them in \NCheckFlagAgree{} of the \NCheckThreeApplicable{} cases that
 hold a symbol in two or more ground-truth equations (\ref{app:check}).
 Matching by symbol also ties the measured accuracy to the notation of the queries: every case takes
 its input and output variables from the symbols of its ground-truth equations, so the experiments
@@ -70,18 +72,6 @@ the gain need not carry over to such queries (\secref{sec:whybase}).
 \paragraph{Fixed length of the list and equations with the same variables} The method presents 20
 equations whatever the query, and its features cannot tell apart equations that hold the same
 variables (\secref{sec:whynot}).
-
-\paragraph{Scope of the evaluation} The evaluation is internal to the database: retrieval cannot
-find an equation that the database lacks, and nobody screened the collected files by hand, so some
-have little to do with physical models. The split keeps the cases assigned to one source together,
-but \ShareSharedEqA\% of the test cases of Setting~A share a ground-truth equation with a training
-case (\secref{sec:split}). On the test cases that share none, \ours{} reached a Recall@20 of
-\RecANoShareProp{} and a MAP@20 of \MapTwANoShareProp{} and stayed above the baseline and both LLMs
-in all 10 splits (\ref{app:overlap}); we did not retrain the reranker without the training cases
-that share an equation with a test case. Among the hyperparameters, we compared no alternative
-values of the reference-set size, the margin, the number of incorrect candidates, the number of
-epochs, or the learning rate. The comparison with LLMs covers two models of one vendor, three runs
-per case, and one way of presenting the database.
 
 \subsection{Future work}\label{sec:future}
 

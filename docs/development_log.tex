@@ -358,6 +358,14 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-15(2)（修士論文の本文を骨子に合わせた：骨子と本文で食い違っていた 5 点）：
+    本人の指示「骨子と本文の食い違い（挙げてくれた 5 点）は、今決めている骨子に合わせて修論の本文を直してください。報告書も骨子に沿った内容のままで大丈夫です」に対応した。修論は論文の節のファイルを読み込むので、\texttt{paper/cace/sections/} の 4 つのファイル（\texttt{introduction}、\texttt{experiments}、\texttt{results}、\texttt{conclusion}）を直した。論文にも同じ変更が入る。
+    \textbf{(1) 貢献 4}：「and shows the potential of a hybrid of the two」を足した。4.3.3 節の「We have not tested this combination.」は、「The comparison thus shows the potential of a hybrid: \ldots{} Building this hybrid remains future work」に変えた。
+    \textbf{(2) 限界を 4 点に}：5.2 節の 5 つ目の段落（Scope of the evaluation）を外し、中身はほかの節に移した。データベースにない数式は出せないことと、集めたファイルを人が選別していないことは 3.1.1 節へ。正解式を訓練用ケースと共有しないテスト用ケースだけの結果（Recall@20 0.977、MAP@20 0.853）は 4.1.4 節へ。LLM との比較の範囲（1 社の 2 モデル、3 回、データベースの見せ方 1 通り）は 4.3.3 節へ。ほかの値と比べていないハイパーパラメータは 2.3.4 節に元から同じ文があるので、重なる文を削った。
+    \textbf{(3) 4.2.1 節の数値}：特徴量を足す 2 つ目の段階で、特異度だけを足した値（Recall@20 0.973、MAP 0.790）を先に書き、5 特徴を足した値（0.975、0.789）をその後に書いた。特異度だけを足したときも、全 10 分割で 2 つの指標が上がる（\texttt{experiments/kato1021/mech.json} で確かめた）。
+    \textbf{(4) 4.3.3 節}：Opus 5.5 が上回った 36 件は、I/O Jaccard と文章類似度が低い正解式（定義式や定常状態の式など）を LLM が意味的推論で拾ったケースである、という文を足した。これは実験で確かめた仕組みではなく解釈で、根拠は、Opus 5.5 だけが上位 20 件に入れた正解式 58 本の I/O Jaccard（0.17）と文章類似度（0.07）が、両方の手法が入れた 177 本（0.22、0.10）より低いことである。
+    \textbf{(5) 5.2 節の記号の段落}：「a comparison of the definitions by a language model (Claude Opus 5.5) confirmed such confusion in 596 cases」とし、$k$ の例を足した。「We report no manual check of these judgments.」は外した。主語は言語モデルのままである（11 月 17 日の本人の決定による）。
+    \textbf{点検}：論文は 77 ページ、本文 10{,}693 語（上限 10{,}700）で \texttt{check\_manuscript.py} に合格。修論は全 99 ページ、本文 31 ページ（章ごとのページ数は 5、6、5、12、3 のまま）で \texttt{check\_thesis.py} に合格。論文と修論の点検のテスト 302 件が通る。12 月 16 日のゼミの報告書は変えていない（ページ数の表も同じ）。判断と、直していない細かい差は \texttt{docs/投稿論文初稿\_判断と保留\_2026-11-16.md} の 9 節に書いた。
   \item 2026-12-15（全体ゼミ 12 月 16 日の報告書：修士論文の骨子をテンプレートに移し、本文の進捗を確かめた）：
     本人の指示「今の骨子をゼミのテンプレに移す」「修論本文の進捗を確かめ、その進捗もレポートに入れる」に対応した。
     \textbf{報告書}：\texttt{docs/ゼミlatexテンプレ/progress\_report\_2026-12-16\_thesis\_outline.tex}（6 ページ。表題から今後の計画までは 4 ページ以内）。骨子（12 月 6 日に先生方へ提出した Word ファイル）の文は本人の文のまま移し、変えたのは先生方の指摘 4 点（題名の Equation の位置、Introduction の順、「制御系設計」、「濃度」の削除）だけである。骨子の全項目が同じ文で入っていることは、Word ファイルから取り出した文と日本語の文字の並びで比べて確かめた。Abstract は骨子の「研究概要」の 3 項目を 1 段落にした（317 字）。
