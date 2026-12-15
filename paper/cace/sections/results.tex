@@ -7,8 +7,7 @@ explains why \ours{} falls short of complete retrieval and why it outperforms th
 
 \subsection{Comparison with the baseline and with LLMs}\label{sec:comparison}
 
-\ours{} beat the baseline and both LLMs in Recall@20 in all 10 splits of both settings. We compare
-it first with the baseline and then with the LLMs.
+\ours{} beat the baseline and both LLMs in Recall@20 in all 10 splits of both settings.
 
 \subsubsection{Comparison with the baseline}\label{sec:overall}
 
@@ -363,7 +362,8 @@ equations cannot: by comparing a candidate with the equations ranked highest, th
 ground-truth equations within the top 20 ($\DiffMapStepThree$ in MAP).
 
 The advantage rests on a property of the benchmark: a query that lists every variable of the
-ground truth. For a query that omits the intermediate variables of a model, specificity is below
+ground truth. For a query that omits the intermediate variables of a model (neither inputs nor
+outputs), specificity is below
 one for the ground-truth equations that hold them, and the gain measured here need not carry over.
 
 \subsection{Error analysis and discussion}\label{sec:errors}
@@ -436,8 +436,8 @@ from the training cases. Opus~5.5 therefore missed ground-truth equations even w
 easiest, with a single ground-truth equation (Table~\ref{tab:byk}) and with at most 20 equations
 that hold only query variables (\secref{sec:whynot}); in both, the baseline was more
 accurate than it. The second difference is the information per equation. The input limit left room
-only for the identifier, the domain label, and the notation of each equation: the database took
-\NDbTokens{} of the one million tokens. The LLM thus read the variables from the notation, whereas
+only for the identifier, the domain label, and the expression of each equation: the database took
+\NDbTokens{} of the one million tokens. The LLM thus read the variables from the expression, whereas
 \ours{} reads the recorded variable symbols and the context texts. The third is
 repeatability. The lists of an LLM differ between runs (the same list in \SameListOpus\% of the
 cases), and \ShareOpusAsInstructed\% of the answers of Opus~5.5 and \ShareHaikuAsInstructed\% of

@@ -1,7 +1,7 @@
 \section{Problem formulation and methods}\label{sec:methods}
 
-We first formulate the problem (\secref{sec:formulation}). We then describe the methods with which
-we compare, a classical retrieval baseline and LLMs that select from the whole database
+We first formulate the problem (\secref{sec:formulation}). We then describe the compared
+methods, a classical retrieval baseline and LLMs that select from the whole database
 (\secref{sec:compared}), and \ours, which reranks the equations that the score of the baseline
 retrieves (\secref{sec:method}).
 
@@ -39,8 +39,8 @@ returns every combination that meets the requirements. This study addresses the 
 from a large database built from many documents, choose the equations needed to build the desired
 model. \ours{} can therefore sit upstream of the combination method. Unlike that method, it also
 takes a description of the desired model, reads a context text for each equation, and ranks the
-equations that the description asks for above the rest. Finding the equations that concern the desired model does not by itself require context: in our benchmark, whose queries take their
-variables from the symbols of the ground-truth equations, variable overlap decides most of the
+equations that the description asks for above the rest. In our benchmark, however, the queries take their
+variables from the symbols of the ground-truth equations, so variable overlap decides most of the
 ranking (\secref{sec:mechanism}). Context is needed where variables cannot decide, as when several
 combinations meet the requirements and only the description tells which one the engineer wants, and
 this study does not show that it helps there.
@@ -213,7 +213,7 @@ candidate with each of them. We compare two ways of choosing them and let the va
 decide (\secref{sec:hyper}): at random, or the incorrect candidates that the MLP scores
 highest at that point of training (hard negatives). With a large $N_1$, most randomly chosen
 incorrect candidates already trail the correct ones by more than the margin and contribute no loss.
-The hyperparameters of the method, the values fixed before training, are $N_1$, $m$, the
+The hyperparameters of the method are $N_1$, $m$, the
 first-stage weights, $\gamma$, $n_{\mathrm{neg}}$, the number of epochs, and the learning rate
 (\secref{sec:hyper}, \ref{app:hyper}).
 

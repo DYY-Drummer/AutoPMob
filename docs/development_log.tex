@@ -358,6 +358,21 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-15(8)（修論の英語の本文に同じ 2 点を反映し、本文全体（第 1〜5 章）の日本語版を Word で作った）：
+    本人から「修論本文も修正したら全部送って」「修論本文の日本語バージョンもください」と指示があった。2026-12-15(7) で日本語の抜粋（1.3 節、2.1 節、2.3 節）に入れた 2 点（目的の文に物理モデルの構築を書く、一般的でない用語は初出で説明する）を、英語の本文にも入れた。そのうえで、本文全体の日本語版を作った。数値、式、表の値は変えていない。
+    \textbf{英語の本文で直したこと}（\texttt{paper/cace/sections/} の 5 つのファイル。修論と投稿論文が同じファイルを読むので、両方が変わる）：
+    (a) 1.3 節の目的の文を骨子に合わせた：「The purpose of this study is to develop a retrieval method that accurately and reliably presents, from a large equation database, the set of equations needed to build a physical model. The method judges each candidate by its relation to other equations as well as by its relevance to the query.」
+    (b) 初出に説明を足した語：query（1.1 節と要旨。「a description of the desired model with its input and output variables」）、domain label（a free-text field or process name）、reference set（the top equations of the first stage or the equations already selected）、source（one PDF file or one generated equation set。3.1.1 節にあった定義を初出の 1.3 節に移した）、hyperparameters（the values fixed before training。2.3 節にあった説明を初出に移した）、ablation（retraining with a growing feature set）、permutation importance（shuffling feature values under the trained model）、intermediate variables（neither inputs nor outputs）。
+    (c) 2.1 節の文脈の文を、本人が直した日本語版に合わせた（「In our benchmark, however, the queries take their variables from the symbols of the ground-truth equations, so variable overlap decides most of the ranking」）。
+    (d) 語数の上限（10,700 語）を守るために、第 2 章の導入と 4.1 節の導入の案内の文を短くし、notation を expression にした（2 箇所）。本文は 10,696 語、要旨は 250 語。
+    \textbf{本文全体の日本語版}（\texttt{docs/修論\_節ごとの日本語版/}）：
+    (e) 原稿は章ごとの Markdown（\texttt{全体/ch0\_front.md}〜\texttt{ch5\_conclusion.md}）。1.3 節、2.1 節、2.3 節は本人が校正した文面をそのまま入れ、残りの節を同じ用語で訳した。節の見出しは骨子（12 月 6 日）に合わせた。
+    (f) \texttt{build\_full.py} が、数値を \texttt{paper/cace/numbers.tex} のマクロから、節・図・表の番号と文献番号を修論の \texttt{main.aux} から、文献リストを \texttt{main.bbl} から取り、pandoc で Word にする。数値を手で写さないので、修論を作り直したあとに同じコマンドで日本語版も作り直せる（修論を先に \texttt{latexmk main.tex} で作る）。
+    (g) 日本語版だけで初出に説明を足した語：再ランキング（並べ直す）、埋め込み（文章を表す数値ベクトル）、ペアワイズランキング損失、サロゲートモデル、式の骨格、プロンプト、トークン、合成ケース、実験設定（Setting）、キャッシュ。
+    (h) \texttt{build\_docx.py}：図を中央に置き表題と同じページに置く、表のあとに余白を入れる、表のセルの左右の余白を狭くする（「値 ± 標準偏差」が 1 行に収まる）。
+    \textbf{できたもの}：\texttt{修論本文\_一洋\_全体\_日本語版\_20261215.docx}（32 ページ、表 10、図 8、式 (1)〜(3)、文献 40 件。図の中の文字は英語のまま、付録は含まない）。
+    \textbf{確かめたこと}：(i) 投稿論文：\texttt{check\_manuscript.py} に合格、77 ページ、Overfull 0、未定義の参照 0。(ii) 修論：\texttt{check\_thesis.py} に合格（本文 31 ページ、上限 40）、全 99 ページ。(iii) pytest 310 件に合格。(iv) 日本語版：数値のマクロの個数と種類が英語の本文と章ごとに同じ（第 1 章 13、第 3 章 63、第 4 章 426、第 5 章 27。第 2 章は英語 24、日本語 25 で、違いは本人が 2.3.4 節に入れた Setting A・B の説明の 2 個と、本人が数字で書いた 1 個）。文献の引用は章ごとに同じ（34、10、4、1、3）。本人が校正した抜粋の 50 段落のうち 43 段落が一字も違わず入っている（違う 7 段落は、冒頭の注記、目的の段落でクエリと LLM の説明を初出の 1.1 節・1.2 節に移したこと、文献の姓名の間の空白）。(v) Word の検証スクリプトに合格、数式 235 個、式番号は右端に 1 つずつ。(vi) Microsoft Word で 32 ページすべてを見た（表 7 と表 10 は列幅を直したあとにもう一度見た）。
+    \textbf{直していない点}：英語の本文では、(g) の語と specificity に説明を足していない（語数の上限のため）。4.3.3 節の「正解数式と同じ式で ID が違う数式」の文は、英語の本文にあるとおりに訳した。
   \item 2026-12-15(7)（先生に送る日本語版：目的の文に物理モデルの構築を入れ、一般的でない用語を初出で説明した）：
     本人から 2 点の指摘があった。(i) 1.3 節の研究目的の最初の文が、物理モデルを構築するという目的に触れていない。(ii)「クエリ」を前の節で説明したか。一般的でない用語は、使う前に必ず説明する。
     \textbf{調べたこと}：(i) 骨子（12 月 6 日）の 1.3 節の目的の文は「大規模数式データベースから物理モデル構築に必要な数式集合を安定かつ高精度に提示する検索手法」と書いている。本文は英語の節を訳したときに equation-set retrieval（1.1 節で定義）の 1 語で受けていて、物理モデルの構築が文から落ちていた。(ii) 英語の本文で query を説明しているのは図 1 の表題だけで、1.1 節の本文は「所望のモデルの説明と入出力変数」と書くが query とは呼ばない。1.2 節は情報検索の一般的な意味で使い、定義は 2.1 節にある。つまり本文では、1.3 節の初出より前に説明がない。

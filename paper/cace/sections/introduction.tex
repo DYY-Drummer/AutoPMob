@@ -40,9 +40,9 @@ $k$, one equation each.}
 \end{figure}
 
 This study addresses the step that precedes the combination, which we call equation-set retrieval:
-given a description of the desired model and its input and output variables, present the
-equations likely to serve in the model, drawn from a large equation database built from many
-documents (Fig.~\ref{fig:overview}(b)). The aim is to present equations that are likely to be
+given a query (a description of the desired model with its input and output variables),
+present the equations likely to serve in the model, drawn from a large equation database built
+from many documents (Fig.~\ref{fig:overview}(b)). The aim is to present equations that are likely to be
 usable, not a finished model; the engineer assembles and checks the model from them.
 
 \subsection{Existing methods and their limitations}\label{sec:related}
@@ -112,9 +112,10 @@ found no formula-search benchmark that imposes this joint condition.
 
 \subsection{Purpose, approach, and contributions}\label{sec:purpose}
 
-The purpose of this study is to develop a method for equation-set retrieval that judges each
-candidate by its relation to other equations as well as by its relevance to the query. Each
-existing group falls short of it in one respect: retrieval methods score each item on its own or
+The purpose of this study is to develop a retrieval method that accurately and reliably presents,
+from a large equation database, the set of equations needed to build a physical model. The method
+judges each candidate by its relation to other equations as well as by its relevance to the query.
+Each existing group falls short of this purpose in one respect: retrieval methods score each item on its own or
 penalize overlap among the items, equation discovery needs data measured on the target process,
 generation by LLMs leaves no link to a source, and formula search returns single formulas.
 
@@ -122,32 +123,34 @@ We propose \ours{}, which stands for two-stage equation retrieval with attribute
 evaluation. The first stage
 ranks the whole database by a mixture of text similarity and variable overlap and keeps the top
 candidates. The second stage evaluates each candidate again, conditioned on three attributes of an
-equation: its variable set, its domain label, and its text. A multilayer perceptron reads ten
+equation: its variable set, its domain label (a free-text field or process name), and its text. A
+multilayer perceptron reads ten
 features of these attributes: seven compare a candidate with the query, and three, the set-aware
-features, compare it with a reference set of equations. The set-aware features ask whether the
+features, compare it with a reference set: the top equations of the first stage or the equations already
+selected. The set-aware features ask whether the
 candidate supplies query variables that the reference set still lacks, whether it shares variables
-with the set, and whether it carries the same domain label. A variant, learned greedy selection, builds the ranking one equation at a time and compares each candidate with the equations already selected.
+with the set, and whether it carries the same domain label. A variant, learned greedy selection, selects one equation at a time and compares each candidate with those already selected.
 
 To evaluate the method, we built a database of \NEq{} equations: \NEqPdf{} that an LLM
 extracted from \NPdf{} PDF files of papers, textbooks, and reports, and \NEqRef{} that
 it generated to cover textbook fundamentals. We also built \NCases{} cases, each a query with a
 ground-truth equation set that meets the input--output and degree-of-freedom requirements of
-\citet{CombineEq}. We split the cases by source into training,
+\citet{CombineEq}. We split the cases by source (one PDF file or one generated equation set) into training,
 validation, and test cases, repeat every experiment over 10 stratified splits, and choose the
-hyperparameters on the validation cases.
+hyperparameters (the values fixed before training) on the validation cases.
 
 \ours{} outperforms classical retrieval. Recall@20, the fraction of the ground-truth
 equations among the 20 equations presented, rises from \RecABase{} to \RecAProp{} on all cases and
 from \RecBBase{} to \RecBProp{} on the \NSynth{} cases that a program synthesized, in all 10 splits,
-and the gain grows with the numbers of ground-truth equations and input variables. Ablation and
-permutation importance locate the cause in the variables that the query and the equations share,
-not in their topic.
+and the gain grows with the numbers of ground-truth equations and input variables. Ablation (retraining with a growing feature set) and permutation importance (shuffling feature
+values under the trained model) locate the cause in the variables that the
+query and the equations share, not in their topic.
 We also compare the method with LLMs that receive the whole database and select equations without
 training. The larger model, Claude Opus~5.5, reaches a Recall@20 of \RecAOpus{} and beats classical
 retrieval, but \ours{} beats it in every split, by the widest margins on models that
 combine several sources or many equations.
 
-The contributions of this study are fourfold:
+This study makes four contributions:
 \begin{enumerate}
   \item a formulation of equation selection for physical model building as the retrieval of an
     equation set, with a benchmark of \NEq{} equations and \NCases{} cases split by source;

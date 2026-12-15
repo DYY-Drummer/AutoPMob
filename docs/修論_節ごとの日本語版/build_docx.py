@@ -87,6 +87,9 @@ def style_reference(path: Path) -> None:
     para("Heading 2", 12, bold=True, east=GOTHIC, latin=SANS, before=12, after=4, line=1.2, keep_next=True)
     para("Heading 3", 11, bold=True, east=GOTHIC, latin=SANS, before=9, after=3, line=1.2, keep_next=True)
     para("Table Caption", 9.5, before=8, after=3, line=1.2, keep_next=True)
+    # a figure: the picture is centered and stays with its caption, which is set below it
+    para("Captioned Figure", BODY_PT, before=8, align=WD_ALIGN_PARAGRAPH.CENTER, keep_next=True)
+    para("Image Caption", 9.5, before=3, after=8, line=1.2)
     d.save(str(path))
 
 
@@ -220,6 +223,10 @@ def finish(path: Path) -> None:
         if prev.style.name.startswith("Heading") and nxt.text.startswith("["):
             cur.paragraph_format.keep_with_next = True
     for table in d.tables:
+        # a little space between the rule under the table and the text that follows
+        after = table._tbl.getnext()
+        if after is not None and after.tag == qn("w:p"):
+            Paragraph(after, None).paragraph_format.space_before = Pt(8)
         tblpr = table._tbl.tblPr
         for old in tblpr.findall(qn("w:tblBorders")):
             tblpr.remove(old)
@@ -233,6 +240,20 @@ def finish(path: Path) -> None:
             later[0].addprevious(borders)
         else:
             tblpr.append(borders)
+        # narrower side margins in the cells, so that a value with its deviation stays on one line
+        for old in tblpr.findall(qn("w:tblCellMar")):
+            tblpr.remove(old)
+        margins = OxmlElement("w:tblCellMar")
+        for tag in ("w:left", "w:right"):
+            side = OxmlElement(tag)
+            side.set(qn("w:w"), "70")
+            side.set(qn("w:type"), "dxa")
+            margins.append(side)
+        after_margins = [c for c in tblpr if c.tag in {qn(t) for t in ("w:tblLook", "w:tblCaption", "w:tblDescription")}]
+        if after_margins:
+            after_margins[0].addprevious(margins)
+        else:
+            tblpr.append(margins)
         for i, row in enumerate(table.rows):
             for cell in row.cells:
                 if i == 0:
