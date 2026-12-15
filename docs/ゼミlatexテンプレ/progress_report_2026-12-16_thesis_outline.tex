@@ -1,0 +1,292 @@
+% 全体ゼミ資料：修士論文の骨子と本文の進捗
+% ビルド: このディレクトリで latexmk progress_report_2026-12-16_thesis_outline.tex（latexmkrc: platex → pbibtex → dvipdfmx）。外部画像なし。
+% 文献: progress_report_2026-12-16_thesis_outline.bib（骨子が引く 7 件。natbib + unsrtnat。本文は \citep）。
+% 本人の指示（2026-12-15）:
+%   - 明日（12 月 16 日）のゼミの報告。今の骨子（修論骨子＿一洋＿20261206、先生方のコメントつき）をゼミのテンプレートに移す。
+%   - 修士論文の本文の進捗を確かめ、その進捗も入れる。
+% 骨子の文は、本人が書いて先生方に出した文のまま移した（句読点の「，．」も同じ）。変えたのは、先生方の指摘 4 点だけ:
+%   (1) 題名の Equation の位置（加藤先生 12/08）、(2) Introduction の順（背景 → 従来手法 → 目的・概要・貢献。加藤先生 12/08）、
+%   (3) 「制御系チューニング」→「制御系設計」（加納先生 12/07）、(4) CSTR の例の「濃度」を削る（加納先生 12/07、変更履歴）。
+%   (2) に伴い、骨子の 1.1（研究概要）の 1 つ目の項目（目的）は Abstract に、2 つ目と 3 つ目（手法の概要、検証）は 1.3 に置いた。
+%   Abstract は骨子の 1.1（研究概要）の 3 項目を 1 段落にしたもの（317 字）。300 字程度にするため、2 つ目の項目の
+%   2 文目（「これにより，…ランキングを実現する．」）は Abstract から外した（1.3 にはある）。
+% 構成（研究室の決まり：本文は表題から今後の計画まで 2〜4 ページ、手法の詳細は Appendix）:
+%   - 骨子を全部本文に置くと 4.6 ページになった。骨子の第 2 章と第 3 章（手法、データ、実験設定の詳細）の項目は
+%     Appendix A にそのまま置き、本文には 4 章と 5 章で使う語の説明を文章で置いた（この文章は骨子の文ではない）。
+%   - 本文の章ごとの分量の表は Appendix B。
+%   - 骨子の項目が同じ文で入っていることは、docx から取り出した文と日本語の文字の並びで比べて確かめた
+%     （違いは「制御系チューニング」→「制御系設計」だけ）。
+% 本人の確認が要る箇所（2026-12-15 の時点で Claude の案）:
+%   - 「議論したい点」の文。
+%   - 今後の計画の期限（月の単位。修士論文の表紙の「令和 9 年 2 月提出」から置いた）。
+% 数値の出典:
+%   - 骨子の数値はすべて修士論文の本文と一致する（2026-12-15 に thesis/master_thesis/main.pdf の文字と照合。
+%     数値の元は paper/cace/numbers.tex のマクロ）。
+%   - 本文の進捗（ページ数、図表と文献の数）: thesis/master_thesis/main.toc と main.aux、main.bbl（2026-12-15 に組み直した）。
+%     本文 31 ページ（1 章 5、2 章 6、3 章 5、4 章 12、5 章 3）、図 8、表 10、文献 40、付録 A〜K、全 99 ページ。
+%     check_thesis.py は合格（本文 40 ページ以下、未解決の参照なし）。
+%   - 前回の計画の達成状況: 36 件（2.3%）と 1,586 件は本文 4.3.3、56.0% は本文 4.3.1、
+%     上位 20 件の内訳（Opus 5.5 は 14.0 件、TRACE は 6.0 件がクエリにない変数を含む数式）は本文 4.3.2。
+% 前回のゼミの日付は、前回の報告書の日付（2026 年 11 月 17 日）によった。
+\documentclass[a4j,dvipdfmx,10pt]{jresume}
+\usepackage[T1]{fontenc} % タイプライターの一部文字（_等）が数式フォントになることを避ける
+
+\usepackage{graphicx}
+\usepackage[top=25truemm,bottom=25truemm,left=25truemm,right=25truemm]{geometry}
+\usepackage{amsmath, amssymb, array, bm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{xcolor} % コメント用（blue!55!black などの色の指定にも使う）
+\usepackage{ulem} % コメント用
+\normalem
+\usepackage[numbers,square,sort&compress]{natbib}
+\usepackage{hyperref}
+\usepackage{doi}
+\usepackage{enumitem}
+\usepackage{needspace} % 見出しだけがページの末尾に残らないようにする
+
+\setlength{\abovecaptionskip}{0pt}
+\setlength{\belowcaptionskip}{4pt}
+\hypersetup{colorlinks=true, linkcolor=blue!55!black, urlcolor=blue!55!black, citecolor=blue!55!black}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%  User-defined commands  %%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\renewcommand{\refname}{References}
+\renewcommand{\abstractname}{Abstract}
+
+%% コメント用
+\newcommand{\kato}[1]{\textcolor[rgb]{0.9,0,0}{#1}}
+\DeclareRobustCommand{\katoerase}{\bgroup\markoverwith{\textcolor[rgb]{0.9,0,0}{\rule[.5ex]{2pt}{0.8pt}}}\ULon}
+
+\setlist{nosep}
+\renewcommand{\bibfont}{\footnotesize}
+\setlength{\bibsep}{1pt}
+% 骨子の章と節の見出し
+\newcommand{\chap}[1]{\par\needspace{4\baselineskip}\smallskip\noindent{\large\bfseries #1}\par\nobreak}
+\newcommand{\sect}[1]{\par\needspace{3\baselineskip}\vspace{2pt}\noindent\textbf{#1}\par\nobreak}
+\newcommand{\NDoF}{N_{\mathrm{DoF}}}
+\newcommand{\dom}{\mathrm{dom}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pagestyle{myresume}
+
+\begin{document}
+%%%%%     DATE     %%%%%
+\西暦 % この行の有無で年表示が変わる
+\markright{{\footnotesize 研究進捗報告 \hfill 2026 年 12 月 16 日}}
+
+%%%%%     TITLE     %%%%%
+\medskip
+\begin{center}
+  {\Large 物理モデル自動構築のための数式集合検索\\ 修士論文の骨子と本文の進捗}
+\end{center}
+
+%%%%%     AUTHOR     %%%%%
+\begin{flushright}
+  報告者：M2\; 一洋 \\
+\end{flushright}
+
+\begin{abstract}
+本研究の目的は，所望の物理モデルの自然言語説明と入出力変数が与えられたとき，文献等から構築した大規模数式データベースからモデル構築に有用な数式集合を高精度に検索・提示する手法を開発することである．本研究では，テキスト類似度と変数重複による第1段階の候補抽出と，変数集合・ドメインラベル・テキストの3属性および他の数式との関係（集合考慮特徴）を多層パーセプトロン（MLP）で評価する第2段階の再ランキングから成る二段階検索手法 TRACE を提案する．11,146式・1,731ケースのベンチマークを用いた検証において，古典的情報検索およびデータベース全体を入力する大規模言語モデル（LLM）を全分割で上回る精度と高い再現性を実証する．
+\end{abstract}
+
+%%%%%%     BODY START     %%%%%
+\section{進捗と議論のポイント}
+\begin{itemize}[leftmargin=1.5em]
+  \item 修士論文の骨子を12月6日に加納先生と加藤先生に提出し，いただいたコメント4点をすべて反映した．反映した骨子を\ref{sec:outline}節に示す．
+  \item 本文は，骨子と同じ5章14節の構成で全章を英語の文章にした．本文は31ページ（上限40ページ）で，残りは謝辞の執筆とコメントの反映である（\ref{sec:progress}節）．
+  \item \textbf{議論したい点}：骨子の構成と主張，特に貢献4点（1.3）と Limitation 4点（5.2）に，不足や論理の飛びがないか，意見をいただきたい．
+\end{itemize}
+
+
+\section{前回の振り返り}
+\subsection{前回の報告と計画の達成状況}
+前回（11月17日）は，提案手法（今回から TRACE とよぶ）と LLM の比較の結果を報告した．計画は次の2つで，どちらも達成し，結果を骨子の4.1と4.3に入れた．
+\begin{itemize}[leftmargin=1.5em]
+  \item Claude Opus 5.5 が提案手法を上回ったケースを調べ，その特徴をまとめる：全ケースを用いる評価のテストケース1,586件のうち，Recall@20 で Opus 5.5 が上回ったのは36件（2.3\%）で，すべて合成ケースであった．
+  \item 提案手法と LLM のそれぞれが上位20件に入れられなかった正解数式を調べ，長所と短所をまとめる：TRACE の見落としは，クエリ変数のみを含む数式がデータベースに21個以上あるケースに限られた．Opus 5.5 の上位20件は，平均14.0件がクエリにない変数を含む数式であった（TRACE は6.0件）．
+\end{itemize}
+
+
+\section{修士論文の骨子}\label{sec:outline}
+12月6日に提出した骨子からの変更は，次の4点である．(1) 題名の Equation の位置を和訳に合わせた（加藤先生）．(2) Introduction を，背景，従来手法，本研究の目的・概要・貢献の順にした（加藤先生）．(3)「制御系チューニング」を「制御系設計」にした（加納先生）．(4) CSTR の例から「濃度」を削った（加納先生）．第2章と第3章は手法とデータの詳細にあたるので，項目を \ref{app:outline} に置き，ここには4章と5章で使う語の説明を文章で書く．
+
+\sect{Title}
+\begin{itemize}[leftmargin=1.5em]
+  \item TRACE: Two-Stage Equation Retrieval with Attribute-Conditioned Evaluation for Automated Physical Model Building
+  \item TRACE：物理モデル自動構築のための属性を考慮した評価による数式の二段階検索
+\end{itemize}
+
+\chap{1. Introduction}
+\sect{1.1 物理モデル構築と自動化の必要性}
+\begin{itemize}[leftmargin=1.5em]
+  \item プロセス産業において，物質・エネルギー・運動量の変化を記述する物理モデルは，装置設計，制御系設計，デジタルツインの基盤として不可欠である．
+  \item MATLAB/Simulink や Aspen Plus などの既存ツールはライブラリ内の単位操作を迅速にモデル化できるが，ライブラリ外の新しいプロセスでは，技術者が論文・教科書・ハンドブックから散在する数式を収集し，試行錯誤でモデルを組み立てる必要があり，多大な労力と専門知識を要する．
+  \item この作業を自動化するため，文献収集・数式抽出・等価性判定・数式結合を統合する自動物理モデル構築システム AutoPMoB が提案されている \citep{AutoPMoBCSTR,AutoPMoBProto}．
+  \item 本研究は AutoPMoB における数式結合 \citep{CombineEq} の前段階である「数式集合検索（Equation-set retrieval）」を対象とする．
+\end{itemize}
+
+\sect{1.2 従来手法とその課題}
+\begin{itemize}[leftmargin=1.5em]
+  \item 物理モデルは入力変数が与えられたときに出力変数を計算できる連立方程式系であるため，入出力以外の中間変数を含む数式は，その変数を決定する別の数式と組み合わせて初めて機能する（例：CSTRの動特性モデルでは，物質収支式・反応速度式・アレニウス式の3式が共有変数 $r_A$, $k$ を介して連結される）．
+  \item 古典的情報検索（TF-IDF，BM25，密ベクトル検索など）はクエリと各数式を1対1で独立にスコアリングするため，このような数式間の依存関係を捉えられない．また，最大限界関連度（MMR）\citep{MMR} は既選択項目との重複を冗長性として減点するが，数式集合検索では逆に共有変数が連立系としての連結性（加点要素）となる．
+  \item シンボリック回帰や LLM-SR \citep{LLMSR} などのデータ駆動型式発見手法は実測数値データを必要とするのに対し，本研究は文献中の数式を検索するため実測データを要しない．
+  \item LLM にプロンプトから数式を直接生成させる手法は出典への追跡可能性（provenance）がなく，誤った1式が系全体を破綻させるリスクがある．また，データベース全体をLLMに入力して選択させる手法はトークン上限やコスト，実行ごとの出力変動が課題となる．
+  \item NTCIR MathIR \citep{NTCIR12} や ARQMath などの数式検索タスクは単一の数式の検索を目的としており，連立して解ける集合としての条件を課していない．
+\end{itemize}
+
+\sect{1.3 研究目的・概要・貢献}
+\begin{itemize}[leftmargin=1.5em]
+  \item 本研究の目的は，クエリとの関連性だけでなく数式間の変数共有・相補関係を評価し，大規模数式データベースから物理モデル構築に必要な数式集合を安定かつ高精度に提示する検索手法を構築することである．
+  \item 本研究では，テキスト類似度と変数重複による第1段階の候補抽出と，変数集合・ドメインラベル・テキストの3属性および他の数式との関係（集合考慮特徴）を多層パーセプトロン（MLP）で評価する第2段階の再ランキングから成る二段階検索手法 TRACE を提案する．これにより，従来の1式ごとの独立評価では捉えられない数式間の依存関係を考慮したランキングを実現する．
+  \item 11,146式・1,731ケースのベンチマークを用いた検証において，古典的情報検索およびデータベース全体を入力する大規模言語モデル（LLM）を全分割で上回る精度と高い再現性を実証する．
+  \item 本研究の主な貢献は以下の4点である．
+  \begin{enumerate}[leftmargin=1.8em]
+    \item 物理モデル構築のための数式選択を「数式集合の検索問題」として定式化し，361ソース・11,146式と1,731ケースから成るソース分割ベンチマークを構築した．
+    \item 属性と他数式との関係を考慮した二段階検索手法 TRACE を提案し，全10分割において古典的検索より Recall@20（0.906 $\to$ 0.981）および MAP（0.693 $\to$ 0.862）を大幅に向上させた．
+    \item アブレーションおよび順列重要度分析により，精度向上の主因が共有変数特徴（特に特異度）にあること，集合考慮特徴が上位20件内の順位を押し上げること，トピック類似度の寄与が小さいことを実証的に明らかにした．
+    \item データベース全体を読むゼロショットLLM（Claude Opus 5.5 / Haiku 5.5）との比較を行い，精度・コスト・再現性における両アプローチの得失とハイブリッド化の可能性を示した．
+  \end{enumerate}
+\end{itemize}
+
+\chap{2. Problem Formulation and Methods}
+第2章は，2.1 問題設定，2.2 比較手法（Baseline・LLM），2.3 提案手法：TRACE から成る．ベースラインは，テキスト類似度と変数重複度（クエリ変数の集合と数式の変数集合の Jaccard 係数．以下 I/O Jaccard）の重み付き和で全データベースを順位付けする．TRACE は，Stage 1 でこのスコアの上位 $N_1 = 2{,}000$ 件を候補とし，Stage 2 で候補の10個の特徴量を MLP でスコア化して再ランキングする．特徴量は，クエリと数式を比べる7個（数式の変数のうちクエリ変数が占める割合である特異度 $f_6$ を含む）と，参照集合 $R$ と比べる集合考慮特徴3個（相補性 $g_{\mathrm{Comp}}$，一貫性 $g_{\mathrm{Coh}}$，ドメイン一致度 $g_{\mathrm{Dom}}$）である．$R$ を Stage 1 の上位5式に固定する方法を静的再ランキング，選択した数式で $R$ を更新して1式ずつ選び，その文脈で学習する方法を Learned greedy とよぶ．
+
+\chap{3. Dataset and Experimental Setup}
+第3章は，3.1 数式データベースと評価ケース，3.2 実験設定と評価指標から成る．11,146式のデータベースと1,731件の評価ケース（Single-source 91件，Cross-source 640件，Synthesized 1,000件）を用いる．ソースは数式の出典で，PDFファイル329件と生成した基礎式集32個である．全ケースを用いる Setting A と，合成ケース（Synthesized）のみの Setting B で，ソース単位の層化分割を10通り行う．指標は，正解数式のうち上位20件に入った割合である Recall@20（主指標），正解数式が上位に集まる度合いを測る MAP（mean average precision），正解数式の数を $K$ として上位 $K$ 件に入った正解数式の割合である R-Precision である．
+
+\chap{4. Results and Discussion}
+\sect{4.1 全体比較およびLLMとの比較}
+\begin{itemize}[leftmargin=1.5em]
+  \item ベースラインとの比較: $N_1 = 2{,}000$ により第1段階ですべてのテストケースの正解数式が100\%候補に含まれた．Setting A において TRACE（静的再ランキング）はベースラインの Recall@20 を 0.906 から 0.981，MAP を 0.693 から 0.862 へ改善し，Learned greedy はさらに MAP 0.877，R-Precision 0.811 を達成した（Setting B でも Recall@20 が 0.825 $\to$ 0.966 / 0.971 に向上）．BM25 や E5 によるベースライン強化も TF-IDF を上回らず，TRACE が全10分割で勝利した．
+  \item ケース規模の影響: 正解数式数や入力変数数が増えるほどベースラインとの差は拡大した（正解10式では Recall@20 が 0.663 $\to$ 0.901 / 0.917，入力変数21個以上では 0.757 $\to$ 0.943 / 0.947）．正解8式以上の大規模ケースでは，逐次選択（Learned greedy）による MAP 改善（+0.032）が顕著であった．
+  \item LLM との比較: Setting A の Recall@20 は Claude Opus 5.5 が 0.924（MAP@20 = 0.761），Claude Haiku 5.5 が 0.497（MAP@20 = 0.300）であり，TRACE（0.981 / 0.857）が全10分割で両LLMを上回った．
+  \item Opus 5.5 は訓練なしでベースラインを上回り，変数重複の少ない式を拾える利点がある一方，1クエリあたり平均 0.21 米ドルを要し，3回の試行で同一リストを返したのは 0.06\% に留まった．これに対し TRACE は決定論的で外部APIを要さず，ノートPCのCPU上で平均161秒で学習・評価できる．
+\end{itemize}
+
+\sect{4.2 性能向上の要因分析}
+\begin{itemize}[leftmargin=1.5em]
+  \item アブレーション分析: 特徴量を段階的に追加した結果，第1段階の2特徴の重み再学習だけでは精度が向上しない一方，他のクエリ–数式間特徴（特に特異度 $f_6$ 単体）の追加で Recall@20 が 0.973（+0.068），MAP が 0.790（+0.099）へ急上昇した．集合考慮特徴（$g_{\mathrm{Comp}}$, $g_{\mathrm{Coh}}$）の追加は主に上位20件内の順位を押し上げ，MAP をさらに +0.073 向上させた．
+  \item 順列重要度・単一特徴AUC: 変数重複系の6特徴をシャッフルすると Recall@20 が 0.981 $\to$ 0.018 に激減する一方，トピック系の4特徴をシャッフルしても 0.974 への微小な低下に留まった．候補内での単一特徴 AUC も I/O Jaccard（0.995）や特異度（0.994）が潜在意味類似度（0.909）やテキスト類似度（0.849）を大きく上回り，トピック特徴の追加寄与が限定的である理由を裏付けた．
+\end{itemize}
+
+\sect{4.3 エラー分析と考察}
+\begin{itemize}[leftmargin=1.5em]
+  \item TRACE の見落とし要因: テストケースの 92.2\% で全正解数式を上位20件に含めた．見落としは「クエリ変数のみを含む数式（特異度1）がDB内に21個以上存在するケース」（全体の56.0\%）でのみ発生し，同一変数集合を持つ異なる数式（例：濃度偏差と温度偏差の線形化収支式）を現特徴量で区別できないため，不要な特異度1の数式が上位20件を占有し，定常状態式や定義式を押し出していた．
+  \item LLM が優位なケース: 全1,586テストケースのうち 36 件（2.3\%，すべて合成ケース）では Opus 5.5 が TRACE を上回った．これらは I/O Jaccard やテキスト類似度が低い定義式・定常状態式を LLM が意味的推論で拾えたケースである．
+\end{itemize}
+
+\chap{5. Conclusion}
+\sect{5.1 Summary}
+\begin{itemize}[leftmargin=1.5em]
+  \item 物理モデル自動構築に向けた数式集合検索タスクを定式化し，属性と数式間関係を考慮して二段階で検索・再ランキングする手法 TRACE を提案した．
+  \item 11,146式・1,731ケースの評価において，TRACE は古典的検索およびデータベース全体を読むLLMを全分割で上回り，高い精度・再現性・低計算コストを実証した．
+  \item 特異度を中心とする変数共有特徴と集合考慮特徴が性能向上の本質であることを解明し，残存エラーの構造的原因を特定した．
+\end{itemize}
+
+\sect{5.2 Limitation}
+\begin{itemize}[leftmargin=1.5em]
+  \item データ構築・監査の自動化: 数式抽出・一部生成・合成ケースの説明文に LLM やプログラムを用いており，専門家による全件手動検証は行われていない（LLMによる50件サンプル監査で4基準すべてを満たしたのは15件）．
+  \item 記号一致への依存: 変数マッチングを記号の完全一致のみで行うため，表記ゆれに対応できず，同記号異義語（例：反応速度定数と熱伝導率を表す $k$）を区別できない（596ケースで別概念の混同を確認）．
+  \item ベンチマークのクエリ特性: 1,731ケース中 1,724 ケースでクエリが正解数式の全変数（中間変数を含む）を列挙しており，特異度 $f_6$ が過度に有利に働く環境で評価されている．
+  \item 出力枠と変数同定の制約: 上位20件の固定枠による取りこぼしや，同一変数集合を持つ異なる数式の識別（どの変数を決定する式かの情報欠如）が課題として残る．
+\end{itemize}
+
+\sect{5.3 Future Work}
+\begin{itemize}[leftmargin=1.5em]
+  \item TRACE が絞り込んだ候補を LLM で再ランキング・補完するハイブリッド手法を構築し，変数重複の少ない定義式・定常状態式の救済と低コスト化を両立する．
+  \item ProcessBERT \citep{ProcessBERT} などの定義文に基づく変数等価性判定を導入し，異なる記法のクエリへの対応と同記号異義語の分離を実現する．
+  \item 各数式が決定する変数を特徴量として明示化し，中間変数を省略したクエリをベンチマークに追加した上で，下流の数式結合手法 \citep{CombineEq} と統合して実プラントデータで検証する．
+\end{itemize}
+
+
+\section{本文の進捗}\label{sec:progress}
+修士論文の本文は，\ref{sec:outline}節の骨子と同じ5章14節の構成で，全章を英語の文章にした．本文は31ページで，上限の40ページに収まっている．先生方のコメント4点は，12月9日に本文にも反映した．残っている作業は，謝辞の執筆と，ゼミと先生方のコメントの反映である．章ごとの分量は \ref{app:progress} に示す．
+
+
+\section{今後の計画}\label{sec:plan}
+\begin{itemize}[leftmargin=1.5em]
+  \item 12月末まで：今回のゼミと先生方のコメントを，骨子と本文に反映する．
+  \item 1月末まで：謝辞を書き，体裁を整えて，修士論文を完成させる．
+  \item 2月の提出期限まで：修士論文を提出する．
+\end{itemize}
+
+
+%----------------------------------------------------------------------
+% References（bib ファイルを使う。表示順は本文の初出順）
+\bibliographystyle{unsrtnat}
+\bibliography{progress_report_2026-12-16_thesis_outline}
+
+%======================================================================
+\appendix
+\def\thesection{Appendix \Alph{section}}
+%======================================================================
+\section{骨子の第2章と第3章}\label{app:outline}
+\chap{2. Problem Formulation and Methods}
+\sect{2.1 問題設定}
+\begin{itemize}[leftmargin=1.5em]
+  \item 先行研究 \citep{CombineEq} に基づき，モデルの数式集合 $S$ は (1) 入出力網羅性（$I \cup O \subseteq V(S)$），(2) 自由度整合性（$\NDoF(S) = |V(S)| - |S| = |I|$），(3) 可解性（入出力以外の全変数が少なくとも2式に出現），(4) 定数式の一意性，の4要件を満たすものとする．
+  \item クエリ $q = (c, I, O)$ はモデルの自然言語記述 $c$，入力変数集合 $I$，出力変数集合 $O$ から構成される（$Q = I \cup O$）．
+  \item データベース $E = \{e_1, \ldots, e_N\}$ は各数式について，LaTeX表現，変数集合 $V(e_j)$ と各定義文，文脈テキスト，出典，自由記述のドメインラベル $\dom(e_j)$ を保持する．変数の一致判定は正規化を行わず記号の完全一致のみで行い，上位20式を提示する．
+\end{itemize}
+
+\sect{2.2 比較手法（Baseline・LLM）}
+\begin{itemize}[leftmargin=1.5em]
+  \item 古典的情報検索ベースライン: テキスト類似度（TF-IDF，または BM25 / 密埋め込み E5）と変数重複度（I/O Jaccard $J(Q, V(e_j))$）の重み付き和 $s_1(q, e_j) = w_t\,\mathrm{sim}_{\mathrm{text}}(c, t_j) + w_v\,J(Q, V(e_j))$ で全データベースを順位付けする．重みは検証データで選択する．
+  \item LLM（ゼロショット）: データベース全体の式ID・ドメインラベル・LaTeX表現（約95.2万トークン）とクエリを入力し，上位20個のIDを出力させる（Claude Opus 5.5 および Claude Haiku 5.5，推論負荷 high，各ケース3回独立実行）．
+\end{itemize}
+
+\sect{2.3 提案手法：TRACE}
+\begin{itemize}[leftmargin=1.5em]
+  \item Stage 1（候補抽出）: 重み $(w_t, w_v) = (0.3, 0.7)$ の第1段階スコア $s_1(q, e_j)$ により，全データベースから上位 $N_1 = 2{,}000$ 件を候補集合 $C_q$ として抽出する．
+  \item Stage 2（属性を考慮した再ランキング）: 候補数式の変数集合・ドメインラベル・テキストから以下の10次元特徴量 $\bm{x}(q, e_j)$ を抽出し，2層（各64ユニット，Dropout 0.1）の MLP でスコア化して再ランキングする．学習にはハードネガティブ（$n_{\mathrm{neg}} = 8$）を用いたペアワイズランキング損失（マージン $\gamma = 0.1$）を使用する．
+  \begin{itemize}[leftmargin=1.5em]
+    \item クエリ–数式間特徴（7個）: テキスト類似度 $f_1$（TF-IDF），I/O Jaccard $f_2$，潜在意味類似度 $f_3$（256次元SVD），入力カバー率 $f_4 = |I \cap V(e_j)| / |I|$，出力カバー率 $f_5 = |O \cap V(e_j)| / |O|$，特異度（Specificity）$f_6 = |Q \cap V(e_j)| / |V(e_j)|$，ドメイン一致 $f_7$．
+    \item 集合考慮特徴（3個，参照集合 $R$ との比較）: 相補性 $g_{\mathrm{Comp}} = |(V(e_j) \cap Q) \setminus V(R)| / |Q|$，一貫性 $g_{\mathrm{Coh}} = |V(e_j) \cap V(R)| / |V(e_j)|$，ドメイン一致度 $g_{\mathrm{Dom}} = |\{e \in R : \dom(e) = \dom(e_j)\}| / |R|$．
+  \end{itemize}
+  \item 逐次選択（Sequential selection）: 参照集合 $R$ を Stage 1 の上位 $m = 5$ 式に固定する静的再ランキングに加え，既に選択した数式集合で $R$ を逐次更新して1式ずつ選ぶ推論時貪欲法，および Teacher Forcing により逐次文脈上で学習する Learned greedy selection を提案する．
+\end{itemize}
+
+\chap{3. Dataset and Experimental Setup}
+\sect{3.1 数式データベースと評価ケース}
+\begin{itemize}[leftmargin=1.5em]
+  \item データベース: 論文・教科書等のPDF 329件から LLM（Gemini）で抽出した 10,476 式と，分野別の基礎式として生成した 670 式の計 11,146 式（361ソース，13,220種類の変数記号，1,998種類のドメインラベル）で構成する．
+  \item 評価ケース（1,731件）: 以下の3ファミリーから成り，全ケースの90.4\%が2式以上（平均3.99式）の正解集合を持つ．
+  \begin{itemize}[leftmargin=1.5em]
+    \item Single-source（91件）: Gemini 2.5 Pro が単一ソース内から必要十分な最小集合を選定．
+    \item Cross-source（640件）: 異なるソースの2〜3式をプログラムおよび Claude により結合．
+    \item Synthesized（1,000件）: 微分方程式を起点にプログラムで目標サイズ $X \in \{1, \ldots, 10\}$ まで拡張し，Claude Sonnet 4.5 で説明文を生成．
+  \end{itemize}
+\end{itemize}
+
+\sect{3.2 実験設定と評価指標}
+\begin{itemize}[leftmargin=1.5em]
+  \item 全1,731ケースを用いる Setting A と，合成ケース1,000件のみの Setting B を設定し，ソース単位の層化分割（訓練60\%・検証20\%・テスト20\%）を10個の乱数シードで繰り返して平均±標準偏差を評価する．
+  \item 評価指標は上位20件中の正解数式割合である Recall@20 を主指標とし，ランキング上部の集積度を測る MAP（LLM比較時は MAP@20）および R-Precision を併用する．
+\end{itemize}
+
+\section{本文の章ごとの分量}\label{app:progress}
+Table~\ref{tab:progress} に，12月15日の時点の本文の分量を章ごとに示す．骨子の各項目は本文の段落に対応し，骨子の数値は本文と付録の数値に一致する．本文のほかに，参考文献40件と付録11個（ハイパーパラメータ，LLM へのプロンプト，収集したPDFファイルの一覧を含む）がある．付録は上限の40ページに数えない．
+
+\begin{table}[h]\centering
+\footnotesize
+\caption{Progress of the thesis text by chapter (15 December 2026). The page limit of the main text is 40.}
+\label{tab:progress}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+章 & 節の数 & ページ数 & 図の数 & 表の数 \\
+\midrule
+1. Introduction & 3 & 5 & 1 & 0 \\
+2. Problem Formulation and Methods & 3 & 6 & 0 & 2 \\
+3. Dataset and Experimental Setup & 2 & 5 & 1 & 1 \\
+4. Results and Discussion & 3 & 12 & 6 & 6 \\
+5. Conclusion & 3 & 3 & 0 & 1 \\
+\midrule
+計 & 14 & 31 & 8 & 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=============================%
+\end{document}
