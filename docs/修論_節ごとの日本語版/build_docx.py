@@ -213,6 +213,12 @@ def finish(path: Path) -> None:
     page_numbers(d)
     set_minus(d)
     number_equations(d)
+    # the note under the heading of the reference list stays with the first entry,
+    # so the heading is not left alone at the foot of a page
+    paragraphs = d.paragraphs
+    for prev, cur, nxt in zip(paragraphs, paragraphs[1:], paragraphs[2:]):
+        if prev.style.name.startswith("Heading") and nxt.text.startswith("["):
+            cur.paragraph_format.keep_with_next = True
     for table in d.tables:
         tblpr = table._tbl.tblPr
         for old in tblpr.findall(qn("w:tblBorders")):
