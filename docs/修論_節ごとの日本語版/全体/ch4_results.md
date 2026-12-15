@@ -157,7 +157,7 @@ TRACE が見落とした正解数式と，LLM のほうが精度の高かった�
 
 ### \ref{sec:llmbetter} LLM が優位なケース
 
-ケースごとに，Opus 5.5 の3回の実行の Recall@20 の平均と，そのケースがテスト用ケースになる分割における静的再ランキングの Recall@20 の平均を比べた．Setting A の異なるテスト用ケース\NDistinctA{}件のうち，Opus 5.5 のほうが高いケースは\NOpusWinRec{}件（\ShareOpusWinRec{}%），等しいケースは\NOpusTieRec{}件，低いケースは\NOpusLossRec{}件であった．MAP@20 では，高いケースが\NOpusWinMap{}件，低いケースが\NOpusLossMap{}件であった．\NOpusWinRec{}件はすべて合成ケースであり，そのうち\NOpusWinSevenPlus{}件は，正解数式が7つ以上である．\NOpusWinRec{}件のうち\NOpusWinCopies{}件では，正解数式と表現が同じで ID が異なる数式が，両手法の上位20式に入っていた（1つのリストあたり，静的再ランキングで\CopiesPerListProp{}個，Opus 5.5 で\CopiesPerListOpus{}個）．ID による判定は，これらを不正解と数える．
+ケースごとに，Opus 5.5 の3回の実行の Recall@20 の平均と，そのケースがテスト用ケースになる分割における静的再ランキングの Recall@20 の平均を比べた．Setting A の異なるテスト用ケース\NDistinctA{}件のうち，Opus 5.5 のほうが高いケースは\NOpusWinRec{}件（\ShareOpusWinRec{}%），等しいケースは\NOpusTieRec{}件，低いケースは\NOpusLossRec{}件であった．MAP@20 では，高いケースが\NOpusWinMap{}件，低いケースが\NOpusLossMap{}件であった．\NOpusWinRec{}件はすべて合成ケースであり，そのうち\NOpusWinSevenPlus{}件は，正解数式が7つ以上である．
 
 Opus 5.5 のほうが高い\NOpusWinRec{}件の中で，Opus 5.5 が3回の実行のうち2回以上で上位20式に入れ，静的再ランキングが半数未満の分割でしか入れなかった正解数式は，\NOnlyOpusEq{}個であった．逆に，静的再ランキングが入れて Opus 5.5 が入れなかった正解数式は，\NOnlyPropEq{}個であった．この\NOnlyOpusEq{}個の数式を，両手法が入れた\NBothEq{}個の数式と比べると，クエリ変数との重複が小さく（I/O Jaccard の平均が\JacOnlyOpus{}，両手法が入れた数式では\JacBoth{}），説明文との類似度が低く（テキスト類似度が\TextOnlyOpus{}，同じく\TextBoth{}），変数が少なく（\VarsOnlyOpus{}個，同じく\VarsBoth{}個），第1段階の順位が低い（順位の中央値が\RankOnlyOpus{}位，同じく\RankBoth{}位）．例として，収支式の定常状態の形である，混合槽の $0 = w_1 x_1 + w_2 x_2 - w x$ や，エンタルピーの定義式 $\hat{H} = C (T - T_{\mathrm{ref}})$ がある．
 

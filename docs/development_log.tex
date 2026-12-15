@@ -358,6 +358,10 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-15(9)（4.3.3 節から、正解数式と同じ式で ID が違う数式についての 1 文を削った）：
+    2026-12-15(8) で本人に判断を求めた点について、「4.3.3 節のその 1 文は削って」と指示があった。データベースの重複は本文に書かないという方針（2026-11-09）に合わせるためである。
+    \textbf{削った文}：英語の本文（\texttt{paper/cace/sections/results.tex}、修論と投稿論文の 4.3.3 節）の「In 28 of the 36 cases, equations with the same expression as a ground-truth equation but another identifier appeared in the top 20 of both methods (… per list for static reranking and … for Opus 5.5), and the judgment by identifiers counts them as incorrect.」と、日本語版（\texttt{全体/ch4\_results.md}）の同じ文。前後の文は変えていない。数値のマクロ（\texttt{NOpusWinCopies}、\texttt{CopiesPerListProp}、\texttt{CopiesPerListOpus}）は \texttt{numbers.tex} に残るが、本文では使わない。
+    \textbf{確かめたこと}：(i) 節のファイルと図表のファイルに、同じ内容の文（duplicate、same expression、another identifier など）がほかにないことを検索で見た。(ii) 投稿論文：\texttt{check\_manuscript.py} に合格、本文 10,650 語（上限 10,700）、77 ページ、Overfull 0。(iii) 修論：\texttt{check\_thesis.py} に合格（本文 31 ページ）、全 99 ページ、未定義の参照 0。(iv) pytest 310 件に合格。(v) 日本語版を作り直した：数値のマクロは第 4 章で英語・日本語とも 422 個（4 個減った）、検証スクリプトに合格、数式 235 個。Word では 31 ページになった（1 ページ減った）。Microsoft Word で 4.3.2 節から末尾までを見た。
   \item 2026-12-15(8)（修論の英語の本文に同じ 2 点を反映し、本文全体（第 1〜5 章）の日本語版を Word で作った）：
     本人から「修論本文も修正したら全部送って」「修論本文の日本語バージョンもください」と指示があった。2026-12-15(7) で日本語の抜粋（1.3 節、2.1 節、2.3 節）に入れた 2 点（目的の文に物理モデルの構築を書く、一般的でない用語は初出で説明する）を、英語の本文にも入れた。そのうえで、本文全体の日本語版を作った。数値、式、表の値は変えていない。
     \textbf{英語の本文で直したこと}（\texttt{paper/cace/sections/} の 5 つのファイル。修論と投稿論文が同じファイルを読むので、両方が変わる）：
