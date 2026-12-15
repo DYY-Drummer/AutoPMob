@@ -1,4 +1,4 @@
-% 全体ゼミ資料：修士論文の骨子と本文の進捗
+% 全体ゼミ資料：修士論文の骨子
 % ビルド: このディレクトリで latexmk progress_report_2026-12-16_thesis_outline.tex（latexmkrc: platex → pbibtex → dvipdfmx）。外部画像なし。
 % 文献: progress_report_2026-12-16_thesis_outline.bib（骨子が引く 7 件。natbib + unsrtnat。本文は \citep）。
 % 本人の指示（2026-12-15）:
@@ -14,6 +14,10 @@
 %   - 1 節の 2 項目（骨子を提出しコメントを反映した／本文の進捗）を削る。2 節「前回の振り返り」は不要。
 %   - 骨子を変更した、先生から指摘を受けた、という記述は書かない（骨子の節の冒頭の変更 4 点、本文の進捗の 1 文を削った）。
 %   - 1 節は 1 項目になったので、箇条をやめて文にした。
+% 本人の指示（2026-12-16、2 回目）:
+%   - Appendix A（骨子の第 2 章と第 3 章の項目）を消す。「本文の進捗」の節は不要。今後の計画は「骨子を本文化する」だけ。
+%   - これに伴い、本文の進捗の節だけが参照していた Appendix B（本文の章ごとの分量）を消し、表題から「と本文の進捗」を外した。
+%   - 以下の「構成」「数値の出典」のうち、Appendix と本文の進捗についての記述は、今の版には当てはまらない。
 % 構成（研究室の決まり：本文は表題から今後の計画まで 2〜4 ページ、手法の詳細は Appendix）:
 %   - 骨子を全部本文に置くと 4.6 ページになった。骨子の第 2 章と第 3 章（手法、データ、実験設定の詳細）の項目は
 %     Appendix A にそのまま置き、本文には 4 章と 5 章で使う語の説明を文章で置いた（この文章は骨子の文ではない）。
@@ -83,7 +87,7 @@
 %%%%%     TITLE     %%%%%
 \medskip
 \begin{center}
-  {\Large 物理モデル自動構築のための数式集合検索\\ 修士論文の骨子と本文の進捗}
+  {\Large 物理モデル自動構築のための数式集合検索\\ 修士論文の骨子}
 \end{center}
 
 %%%%%     AUTHOR     %%%%%
@@ -101,7 +105,7 @@
 
 
 \section{修士論文の骨子}\label{sec:outline}
-第2章と第3章は手法とデータの詳細にあたるので，項目を \ref{app:outline} に置き，ここには4章と5章で使う語の説明を文章で書く．
+第2章と第3章は手法とデータの詳細にあたるので，節の構成と，4章と5章で使う語の説明を文章で書く．
 
 \sect{Title}
 \begin{itemize}[leftmargin=1.5em]
@@ -192,92 +196,14 @@
 \end{itemize}
 
 
-\section{本文の進捗}\label{sec:progress}
-修士論文の本文は，\ref{sec:outline}節の骨子と同じ5章14節の構成で，全章を英語の文章にした．本文は31ページで，上限の40ページに収まっている．残っている作業は，謝辞の執筆と，ゼミと先生方のコメントの反映である．章ごとの分量は \ref{app:progress} に示す．
-
-
 \section{今後の計画}\label{sec:plan}
-\begin{itemize}[leftmargin=1.5em]
-  \item 12月末まで：今回のゼミと先生方のコメントを，骨子と本文に反映する．
-  \item 1月末まで：謝辞を書き，体裁を整えて，修士論文を完成させる．
-  \item 2月の提出期限まで：修士論文を提出する．
-\end{itemize}
+骨子を本文化する．
 
 
 %----------------------------------------------------------------------
 % References（bib ファイルを使う。表示順は本文の初出順）
 \bibliographystyle{unsrtnat}
 \bibliography{progress_report_2026-12-16_thesis_outline}
-
-%======================================================================
-\appendix
-\def\thesection{Appendix \Alph{section}}
-%======================================================================
-\section{骨子の第2章と第3章}\label{app:outline}
-\chap{2. Problem Formulation and Methods}
-\sect{2.1 問題設定}
-\begin{itemize}[leftmargin=1.5em]
-  \item 先行研究 \citep{CombineEq} に基づき，モデルの数式集合 $S$ は (1) 入出力網羅性（$I \cup O \subseteq V(S)$），(2) 自由度整合性（$\NDoF(S) = |V(S)| - |S| = |I|$），(3) 可解性（入出力以外の全変数が少なくとも2式に出現），(4) 定数式の一意性，の4要件を満たすものとする．
-  \item クエリ $q = (c, I, O)$ はモデルの自然言語記述 $c$，入力変数集合 $I$，出力変数集合 $O$ から構成される（$Q = I \cup O$）．
-  \item データベース $E = \{e_1, \ldots, e_N\}$ は各数式について，LaTeX表現，変数集合 $V(e_j)$ と各定義文，文脈テキスト，出典，自由記述のドメインラベル $\dom(e_j)$ を保持する．変数の一致判定は正規化を行わず記号の完全一致のみで行い，上位20式を提示する．
-\end{itemize}
-
-\sect{2.2 比較手法（Baseline・LLM）}
-\begin{itemize}[leftmargin=1.5em]
-  \item 古典的情報検索ベースライン: テキスト類似度（TF-IDF，または BM25 / 密埋め込み E5）と変数重複度（I/O Jaccard $J(Q, V(e_j))$）の重み付き和 $s_1(q, e_j) = w_t\,\mathrm{sim}_{\mathrm{text}}(c, t_j) + w_v\,J(Q, V(e_j))$ で全データベースを順位付けする．重みは検証データで選択する．
-  \item LLM（ゼロショット）: データベース全体の式ID・ドメインラベル・LaTeX表現（約95.2万トークン）とクエリを入力し，上位20個のIDを出力させる（Claude Opus 5.5 および Claude Haiku 5.5，推論負荷 high，各ケース3回独立実行）．
-\end{itemize}
-
-\sect{2.3 提案手法：TRACE}
-\begin{itemize}[leftmargin=1.5em]
-  \item Stage 1（候補抽出）: 重み $(w_t, w_v) = (0.3, 0.7)$ の第1段階スコア $s_1(q, e_j)$ により，全データベースから上位 $N_1 = 2{,}000$ 件を候補集合 $C_q$ として抽出する．
-  \item Stage 2（属性を考慮した再ランキング）: 候補数式の変数集合・ドメインラベル・テキストから以下の10次元特徴量 $\bm{x}(q, e_j)$ を抽出し，2層（各64ユニット，Dropout 0.1）の MLP でスコア化して再ランキングする．学習にはハードネガティブ（$n_{\mathrm{neg}} = 8$）を用いたペアワイズランキング損失（マージン $\gamma = 0.1$）を使用する．
-  \begin{itemize}[leftmargin=1.5em]
-    \item クエリ–数式間特徴（7個）: テキスト類似度 $f_1$（TF-IDF），I/O Jaccard $f_2$，潜在意味類似度 $f_3$（256次元SVD），入力カバー率 $f_4 = |I \cap V(e_j)| / |I|$，出力カバー率 $f_5 = |O \cap V(e_j)| / |O|$，特異度（Specificity）$f_6 = |Q \cap V(e_j)| / |V(e_j)|$，ドメイン一致 $f_7$．
-    \item 集合考慮特徴（3個，参照集合 $R$ との比較）: 相補性 $g_{\mathrm{Comp}} = |(V(e_j) \cap Q) \setminus V(R)| / |Q|$，一貫性 $g_{\mathrm{Coh}} = |V(e_j) \cap V(R)| / |V(e_j)|$，ドメイン一致度 $g_{\mathrm{Dom}} = |\{e \in R : \dom(e) = \dom(e_j)\}| / |R|$．
-  \end{itemize}
-  \item 逐次選択（Sequential selection）: 参照集合 $R$ を Stage 1 の上位 $m = 5$ 式に固定する静的再ランキングに加え，既に選択した数式集合で $R$ を逐次更新して1式ずつ選ぶ推論時貪欲法，および Teacher Forcing により逐次文脈上で学習する Learned greedy selection を提案する．
-\end{itemize}
-
-\chap{3. Dataset and Experimental Setup}
-\sect{3.1 数式データベースと評価ケース}
-\begin{itemize}[leftmargin=1.5em]
-  \item データベース: 論文・教科書等のPDF 329件から LLM（Gemini）で抽出した 10,476 式と，分野別の基礎式として生成した 670 式の計 11,146 式（361ソース，13,220種類の変数記号，1,998種類のドメインラベル）で構成する．
-  \item 評価ケース（1,731件）: 以下の3ファミリーから成り，全ケースの90.4\%が2式以上（平均3.99式）の正解集合を持つ．
-  \begin{itemize}[leftmargin=1.5em]
-    \item Single-source（91件）: Gemini 2.5 Pro が単一ソース内から必要十分な最小集合を選定．
-    \item Cross-source（640件）: 異なるソースの2〜3式をプログラムおよび Claude により結合．
-    \item Synthesized（1,000件）: 微分方程式を起点にプログラムで目標サイズ $X \in \{1, \ldots, 10\}$ まで拡張し，Claude Sonnet 4.5 で説明文を生成．
-  \end{itemize}
-\end{itemize}
-
-\sect{3.2 実験設定と評価指標}
-\begin{itemize}[leftmargin=1.5em]
-  \item 全1,731ケースを用いる Setting A と，合成ケース1,000件のみの Setting B を設定し，ソース単位の層化分割（訓練60\%・検証20\%・テスト20\%）を10個の乱数シードで繰り返して平均±標準偏差を評価する．
-  \item 評価指標は上位20件中の正解数式割合である Recall@20 を主指標とし，ランキング上部の集積度を測る MAP（LLM比較時は MAP@20）および R-Precision を併用する．
-\end{itemize}
-
-\section{本文の章ごとの分量}\label{app:progress}
-Table~\ref{tab:progress} に，12月15日の時点の本文の分量を章ごとに示す．骨子の各項目は本文の段落に対応し，骨子の数値は本文と付録の数値に一致する．本文のほかに，参考文献40件と付録11個（ハイパーパラメータ，LLM へのプロンプト，収集したPDFファイルの一覧を含む）がある．付録は上限の40ページに数えない．
-
-\begin{table}[h]\centering
-\footnotesize
-\caption{Progress of the thesis text by chapter (15 December 2026). The page limit of the main text is 40.}
-\label{tab:progress}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-章 & 節の数 & ページ数 & 図の数 & 表の数 \\
-\midrule
-1. Introduction & 3 & 5 & 1 & 0 \\
-2. Problem Formulation and Methods & 3 & 6 & 0 & 2 \\
-3. Dataset and Experimental Setup & 2 & 5 & 1 & 1 \\
-4. Results and Discussion & 3 & 12 & 6 & 6 \\
-5. Conclusion & 3 & 3 & 0 & 1 \\
-\midrule
-計 & 14 & 31 & 8 & 10 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 %=============================%
 \end{document}
