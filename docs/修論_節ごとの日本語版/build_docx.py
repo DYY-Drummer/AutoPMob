@@ -13,14 +13,16 @@ import zipfile
 from pathlib import Path
 
 import docx
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 from docx.section import Section
+from docx.text.paragraph import Paragraph
 
 MINCHO, GOTHIC, SERIF, SANS = "游明朝", "游ゴシック", "Times New Roman", "Arial"
 BODY_PT = 10.5
+TEXT_WIDTH = Mm(160)   # A4 minus the two 25 mm margins
 
 
 def set_fonts(rpr_parent, latin: str, east_asian: str) -> None:
@@ -136,6 +138,47 @@ def japanese_layout(document) -> None:
         lang.set(qn("w:eastAsia"), "ja-JP")
 
 
+def set_minus(document) -> None:
+    """pandoc writes the set difference as a backslash; Word then shows a backslash, not the set-minus sign."""
+    for t in document.element.body.iter(qn("m:t")):
+        if t.text == "\\":
+            t.text = "\u2216"
+
+
+def number_equations(document) -> None:
+    """Set the number of each display equation once, at the right margin.
+
+    The source writes the number at the end of the equation, as `\\qquad (n)`. Here the number leaves the equation:
+    the paragraph gets a centered tab stop for the equation and a right tab stop for the number, which is plain text.
+    """
+    for p in list(document.element.body.iter(qn("w:p"))):
+        para = p.find(qn("m:oMathPara"))
+        if para is None:
+            continue
+        math = para.find(qn("m:oMath"))
+        runs = list(math)
+        texts = [(r.findtext(qn("m:t")) or "") if r.tag == qn("m:r") else None for r in runs]
+        # the last four runs: spaces, "(", digits, ")"
+        if (len(runs) < 4 or texts[-1] != ")" or texts[-3] != "(" or not (texts[-2] or "").isdigit()
+                or texts[-4] is None or texts[-4].strip()):
+            continue
+        number = texts[-2]
+        for r in runs[-4:]:
+            math.remove(r)
+        para.addprevious(math)   # an equation in the line, so that the number can share the line
+        p.remove(para)
+        lead = OxmlElement("w:r")
+        lead.append(OxmlElement("w:tab"))
+        math.addprevious(lead)
+        paragraph = Paragraph(p, None)
+        paragraph.add_run(f"\t({number})")
+        fmt = paragraph.paragraph_format
+        fmt.first_line_indent = Pt(0)
+        fmt.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        fmt.tab_stops.add_tab_stop(TEXT_WIDTH // 2, WD_TAB_ALIGNMENT.CENTER)
+        fmt.tab_stops.add_tab_stop(TEXT_WIDTH, WD_TAB_ALIGNMENT.RIGHT)
+
+
 def page_numbers(document) -> None:
     """A centered page number in the footer, so that a reader can point to a page."""
     footer = document.sections[0].footer
@@ -168,6 +211,8 @@ def finish(path: Path) -> None:
     set_page(d)
     japanese_layout(d)
     page_numbers(d)
+    set_minus(d)
+    number_equations(d)
     for table in d.tables:
         tblpr = table._tbl.tblPr
         for old in tblpr.findall(qn("w:tblBorders")):
