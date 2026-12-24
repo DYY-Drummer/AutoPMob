@@ -1,9 +1,10 @@
 \section{Results and discussion}\label{sec:results}
 
 We report and discuss the results in three parts. \secref{sec:comparison} compares \ours{} with the
-baseline and with the LLMs. \secref{sec:factors} locates the features that cause the improvement
+baseline and the LLMs. \secref{sec:factors} locates the features that cause the improvement
 and explains why \ours{} outperforms the baseline. \secref{sec:errors} analyzes the errors and
 explains why \ours{} falls short of complete retrieval and why it outperforms the LLMs.
+The limitations (\secref{sec:limitations}) and future work (\secref{sec:future}) follow.
 
 \subsection{Comparison with the baseline and with LLMs}\label{sec:comparison}
 
@@ -503,7 +504,7 @@ which is consistent with hard negatives winning in every split. The rule does no
 coverage on unseen cases, and the $N_1$ it yields may grow with the database.
 
 For another database, both the number of candidates $N_1$ and the number of presented equations,
-which we write $N_2$ and set to 20 in this study, have to be chosen anew. Where cases with known
+which we write $N_2$ and set to 20, have to be chosen anew. Where cases with known
 ground truths exist for that database, $N_1$ follows from the rule above; where none exist, it can
 be set generously, because a larger $N_1$ costs only computing time. $N_2$ trades the reading
 effort of the engineer against the risk of leaving out an equation of the model. It should exceed
@@ -513,3 +514,63 @@ each query before any ranking; a list of that length would have held every groun
 of Setting~A (\secref{sec:whynot}).
 
 \ifthesis\movedfloat{fig_n1}\fi
+
+\subsection{Limitations}\label{sec:limitations}
+
+The results are limited in four respects: the data, the matching of variables, the queries, and
+the length of the list.
+
+\paragraph{Data built by LLMs and programs} LLMs produced parts of the data: they
+extracted the equations, wrote the \NEqRef{} equations of the generated equation sets, picked the ground
+truths of the single-source cases, and wrote the descriptions of the synthesized cases and of part
+of the cross-source cases, whose style may differ from requests written by engineers; a program
+fixed the equations, inputs, and outputs of the synthesized cases. We report no manual verification
+of this data. An LLM, Claude Fable~5.2 \citep{ClaudeModels}, judged \NCheckCases{} cases,
+drawn at random in proportion to the sizes of the three families, against four criteria
+(\thesisorpaper{Table~\ref{tab:check}; }{}\ref{app:check}): whether the ground-truth equations describe the model that the description asks
+for (\NCheckOneYes{} cases met it), whether the output variables are the quantities that it asks
+for (\NCheckTwoYes), whether every symbol shared by two or more ground-truth equations denotes one
+quantity (\NCheckThreeYes{} of the \NCheckThreeApplicable{} cases with such a symbol), and whether
+the equations determine the outputs once the inputs are given (\NCheckFourYes). Only \NCheckAllMet{} cases met all four criteria, and none of the \NCheckProgram{}
+cross-source cases that the program built did. The ground truths are therefore sets of equations
+that the requirements of \secref{sec:formulation} admit, not models that an engineer has
+validated, and the reported accuracy measures how well a method recovers such sets.
+
+\ifthesis\movedfloat{tab_check}\fi
+
+\paragraph{Matching variables by symbol}\label{sec:symbols}
+The method matches variables by symbol alone and ignores their definitions, so it cannot separate
+the quantities that one symbol names, such as the reaction rate constant and the thermal
+conductivity that share $k$ (\secref{sec:db}). In \NSymbolCases{} of
+the \NCases{} evaluation ground truths, a symbol that appears in two or more ground-truth equations
+carries definitions that differ between them. Most differences are paraphrases, but a comparison of
+the definitions by an LLM (Claude Opus~5.5) confirmed such confusion in \NMeaningCases{}
+cases, in which an input or output symbol denotes different quantities in different equations.
+On a sample of cases, a second LLM, which
+had not seen these judgments, agreed with them in \NCheckFlagAgree{} of the \NCheckThreeApplicable{} cases that
+hold a symbol in two or more ground-truth equations (\ref{app:check}).
+Moreover, every query shares the notation of its ground truth (\secref{sec:cases}), so the
+measured accuracy holds only for such queries. Because the six variable-overlap
+features decide most of the accuracy (\secref{sec:mechanism}), a query written in another
+notation would lose the evidence on which the method relies. Judging whether two definitions name
+the same quantity \citep{ProcessBERT} is the natural remedy and remains future work.
+
+\paragraph{Queries of the benchmark} In \NReqThreeTrivial{} of the \NCases{} cases, the queries list
+every variable of the ground truth, which makes specificity decisive (\secref{sec:mechanism}); only \NWithIntermediate{} cases resemble the example
+of Fig.~\ref{fig:overview}, whose query omits the intermediate variables of the model, and
+the gain need not carry over to such queries (\secref{sec:whybase}).
+
+\paragraph{Fixed length of the list and equations with the same variables} The method presents 20
+equations whatever the query, and its features cannot tell apart equations that hold the same
+variables (\secref{sec:whynot}).
+
+\subsection{Future work}\label{sec:future}
+
+Three directions follow. First, the two approaches should be combined, for example by letting an
+LLM rerank or extend the candidates of \ours{}. Second, the method should judge whether
+two variables denote the same quantity from their definitions, not from their symbols, so that it
+serves queries written in another notation. Third, the features should tell apart equations that
+hold the same variables, for example by encoding which variable an equation determines, and the
+benchmark should add queries that omit the intermediate variables of a model. The method should
+then be joined to the combination method of \citet{CombineEq}, so that the presented equations can
+be assembled into a model, solved, and compared with plant data.

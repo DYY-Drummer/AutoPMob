@@ -358,6 +358,17 @@ Retrieval 実験では、式の表現に次の2系統がある（スクリプト
 \section{更新履歴}
 %----------------------------------------------------------------------
 \begin{itemize}[nosep]
+  \item 2026-12-24(5)（英語版：Limitations と Future work を、Conclusion から Results and discussion の最後に移した）：
+    前の項目の報告で、節の題を日本語にするかと、英語版にも同じ移動を行うかを尋ねた。本人の答えは「題はこのままでいい。英語版にも同じ移動を」。日本語版の節の題（Limitation、Future Work）は変えていない。
+    \textbf{構成}：論文と英語の修論が読む節のファイル（\texttt{paper/cace/sections/}）で、\texttt{conclusion.tex} の Limitations と Future work を、\texttt{results.tex} の最後に移した。論文でも英語の修論でも、4.4 Limitations、4.5 Future work になり、5 Conclusion は、もとの 5.1 Summary の 2 段落だけで、小節に分けない。
+    \textbf{文章}：移した 2 つの節の文章は変えていない（59 行）。変えた行は次のとおり（節のファイルの行を、編集の前後で比べて確かめた）。
+    (a) Results and discussion の最初の段落に「The limitations (Section 4.4) and future work (Section 4.5) follow.」を足した。
+    (b) Introduction の最後の文を「Section 4 reports and discusses the results, the limitations, and future work; and Section 5 concludes.」にした。
+    (c) Conclusion の Summary の見出しを除いた。
+    (d) 本文は語数の上限（10,700 語）ちょうどだったので、(a) で足した分を、意味を変えない 2 か所で削った：「with the baseline and with the LLMs」の 2 つ目の with と、4.3.4 節の「set to 20 in this study」の in this study。本文は 10,700 語のままである。
+    \textbf{確かめたこと}：\texttt{paper/cace} と \texttt{thesis/master\_thesis} で \texttt{latexmk main.tex} は終了コード 0、未解決の参照は 0。\texttt{check\_manuscript.py} は all checks passed（本文 10,700 語）、\texttt{check\_thesis.py} は all checks passed（本文 31 ページ、全 99 ページ。前と同じ）。論文は 78 ページ。英語の修論の 4.3.4 節から 5 章までのページは、画像で見た。\texttt{pytest} は 896 passed、3 skipped。日本語版は、節のファイルを読み込まないので変わらない。
+    \textbf{記録}：\texttt{docs/作文技術チェックリスト.md} の 2a 節、\texttt{docs/加藤先生コメント対応\_修論\_1.3\_2.1\_2.3節\_2026-12-24.md}、\texttt{docs/投稿論文初稿\_判断と保留\_2026-11-16.md} の 8 節に、英語版にも移動を行ったことを書いた。
+    \textbf{残っていること}：英語版には、日本語版のほかの変更（3.2.3 節「各手法の設定」、特徴量の番号、$N_2$ と $T_{\max}$、書き直し）を反映していない。日本語版の確認事項（4.5 節の手法の課題を 4 つのままにするか、用語「説明文」、集合考慮特徴が有用だと考えた理由、$T_{\max} = 8$ の根拠）も残っている。
   \item 2026-12-24(4)（修論の日本語版：Limitation と Future Work を、Conclusion の章から 4 章の最後に移した）：
     本人の指示「future work と limitation は conclusion の章じゃなくて 4 章の最後に置くべき」による。
     \textbf{構成}：もとの 5.2 節（Limitation）を 4.4 節に、もとの 5.3 節（Future Work）を 4.5 節にした。4 章（Results and Discussion）は、4.1 全体比較および LLM との比較、4.2 性能向上の要因分析、4.3 エラー分析と考察、4.4 Limitation、4.5 Future Work の 5 節になった。5 章（Conclusion）は、もとの 5.1 節（Summary）の 2 段落だけにし、節に分けない（先輩のテンプレート \texttt{thesis/TexSource/} の Conclusion も、節に分けていない）。
