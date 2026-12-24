@@ -1,0 +1,54 @@
+% Conclusion（章の見出しは main.tex に書く）
+
+\section{Summary}\label{sec:summary}
+
+本研究では，自動物理モデル構築の1つの段階を，検索問題として定式化した．すなわち，モデル構築の目的を述べた説明文と，所望のモデルの入出力変数が与えられたときに，主に文献から集めた\NEq{}式のデータベースから，モデルに使える可能性の高い数式を提示する問題である．入力変数でも出力変数でもない変数を含む数式は，その変数を決める数式と組み合わせて初めて役に立つ．そこで，提案した二段階検索手法 TRACE（two-stage equation retrieval with attribute-conditioned evaluation）は，クエリとの関連性だけでなく，他の数式との関係からも各候補を評価する．
+
+ソース単位で分割した\NCases{}件のケースにおいて，TRACE は，古典的検索のベースラインに対して，全10分割において Recall@20 を\RecABase{}から\RecAProp{}に，MAP を\MapABase{}から\MapAProp{}に向上させた．その差は，正解数式の数と入力変数の数が多いほど大きかった．上位20式がすべての正解数式を含むケースの割合は，\PctCompleteABase{}\%から\PctCompleteAProp{}\%に上がった．アブレーションと順列重要度は，向上の要因について一致した結果を示した．すなわち，クエリと数式が共有する変数を読む特徴量が精度の大部分を決め，集合考慮特徴は上位20式の中で正解数式の順位を押し上げ，トピックの近さを読む特徴量の寄与は小さい．TRACE が正解数式を見落としたのは，クエリ変数だけを含む数式がデータベースに20個を超えてあるケースだけであった．データベース全体を訓練なしで読む2つの LLM の Recall@20 は\RecAOpus{}と\RecAHaiku{}であり，TRACE は全10分割において両方を上回った．規模の大きい LLM は，古典的検索のベースラインを上回り，TRACE が見落としやすい，クエリと共有する変数の少ない正解数式を見つけた．ただし，1クエリあたり\CostPerCallOpus{}米ドルの費用がかかり，回答は実行のたびに変わった．
+
+\section{Limitation}\label{sec:limitations}
+
+本研究の結果には，4つの点で限界がある．データ，変数の照合，クエリ，リストの長さである．
+
+\paragraph{LLM とプログラムで構築したデータ}
+データの一部は，LLM が作成した．LLM は，数式を抽出し，生成した数式の組の\NEqRef{}式を書き，Single-source ケースの正解集合を選び，合成ケースと一部の Cross-source ケースの説明文を書いた．これらの説明文の文体は，技術者が書く要求とは異なる可能性がある．
+%<*descriptions>
+どのケースの説明文も，正解集合と同時に，または正解集合が決まったあとに書かれた．問題設定は，所望のモデルがどの数式を含むかが分からない段階で書いた説明文を想定しているが（\ref{sec:formulation}節），そのような説明文での評価は行っていない．
+%</descriptions>
+また，合成ケースの数式，入力変数，出力変数は，プログラムが決めた．これらのデータについて，専門家による全件の検証は行っていない．LLM である Claude Fable 5.2 \cite{ClaudeModels} が，3つのファミリーの大きさに比例して無作為に選んだ\NCheckCases{}件のケースを，4つの基準で判定した（表\ref{tab:check}，\appref{app:check}）．基準は，正解数式が説明文の求めるモデルを記述しているか（満たしたのは\NCheckOneYes{}件），出力変数が説明文の求める量であるか（\NCheckTwoYes{}件），2つ以上の正解数式が共有する記号がすべて1つの量を表すか（そのような記号を持つ\NCheckThreeApplicable{}件のうち\NCheckThreeYes{}件），入力変数が与えられたときに数式が出力変数を決めるか（\NCheckFourYes{}件）である．4つの基準をすべて満たしたのは\NCheckAllMet{}件だけであり，プログラムで作成した Cross-source ケース\NCheckProgram{}件には，すべてを満たすものがなかった．したがって，正解集合は，\ref{sec:formulation}節の要件が許す数式の集合であり，技術者が妥当性を確かめたモデルではない．報告した精度は，手法がこのような集合をどれだけ再現できるかを測っている．
+
+\begin{table}[tbp]\centering
+\caption{無作為に選んだ\NCheckCases{}件のケースに対する LLM（Claude Fable 5.2）の判定．各基準を満たしたケースの数を，その基準が当てはまるケースの数に対して示す．Cross-source ケースは，プログラムで作成したケースと，Claude が書いた組み合わせに由来するケースに分けた．}
+\label{tab:check}
+\tightrows\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setcounter{checkrow}{0}
+\begin{tabular}{@{}J{0.36\linewidth}ccccc@{}}
+\toprule
+\multicolumn{1}{@{}l}{} & & \multicolumn{2}{c}{Cross-source} & & \\
+\cmidrule(lr){3-4}
+\multicolumn{1}{@{}l}{基準} & Single-source & プログラム & Claude & 合成 & 全体 \\
+\midrule
+\rowsfrom{generated/tab_check}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{記号による変数の照合}\label{sec:symbols}
+手法は，変数を記号だけで照合し，定義文を無視するので，1つの記号が表す複数の量を区別できない．たとえば，反応速度定数と熱伝導率は，同じ記号 $k$ を共有する（\ref{sec:db}節）．評価に用いた\NCases{}個の正解集合のうち\NSymbolCases{}個では，2つ以上の正解数式に現れる記号の定義文が，数式によって異なる．その多くは言い換えであるが，LLM（Claude Opus 5.5）による定義文の比較では，\NMeaningCases{}件で，入力変数または出力変数の記号が数式によって異なる量を表すという混同が確認された．標本のケースでは，これらの判定を見ていない別の LLM の判定が，2つ以上の正解数式に同じ記号が現れる\NCheckThreeApplicable{}件のうち\NCheckFlagAgree{}件で一致した（\appref{app:check}）．記号による照合は，測定した精度をクエリの表記にも結び付ける．どのケースも入力変数と出力変数を正解数式の記号から取っているので，実験が扱ったのは，正解と同じ表記のクエリだけである．変数重複の6個の特徴量が精度の大部分を決めるので（\ref{sec:mechanism}節），別の表記で書かれたクエリでは，手法が依拠する手がかりが失われる．2つの定義文が同じ量を指すかを判定すること \cite{ProcessBERT} が自然な対策であり，今後の課題である．
+
+\paragraph{ベンチマークのクエリ}
+\NCases{}件のうち\NReqThreeTrivial{}件では，クエリが正解集合のすべての変数を列挙しており，これが特異度を決定的にしている（\ref{sec:mechanism}節）．図\ref{fig:overview}の例のように，クエリがモデルの中間変数を省いているケースは，\NWithIntermediate{}件しかない．そのようなクエリで同じ向上が得られるとは限らない（\ref{sec:whybase}節）．
+
+\paragraph{リストの長さの固定と，同じ変数を持つ数式}
+実験では，提示する数式の数 $N_2$ を，クエリによらず20に固定した．また，手法の特徴量は，同じ変数を持つ数式を区別できない（\ref{sec:whynot}節）．
+
+%<*future>
+\section{Future Work}\label{sec:future}
+
+今後の課題を，手法の課題とベンチマークの課題に分けて整理する．
+
+手法の課題は3つある．第一に，TRACE と LLM を組み合わせる．たとえば，TRACE の候補を LLM で再ランキングまたは補完する（\ref{sec:llmbetter}節）．第二に，2つの変数が同じ量を表すかを，記号ではなく定義文から判定し，別の表記で書かれたクエリにも対応できるようにする（\ref{sec:limitations}節）．第三に，同じ変数を持つ数式を特徴量で区別できるようにする．たとえば，数式がどの変数を決めるかを特徴量として表す（\ref{sec:whynot}節）．
+
+ベンチマークの課題は2つある．第一に，モデルの中間変数を省いたクエリを加える（\ref{sec:whybase}節）．第二に，変数だけでは数式を決められないクエリを加え，説明文と文脈テキストの有効性を検証する（\ref{sec:nullresult}節）．そのうえで，Kato and Kano \cite{CombineEq} の数式結合手法と接続し，提示した数式からモデルを組み立て，解き，プラントのデータと比べられるようにする．
+%</future>

@@ -1,0 +1,68 @@
+% 先生に送る抜粋の中身。excerpt.tex が \ExcerptMode つきで main.tex を読み込むと、表紙と目次の代わりにこれを組む。
+% 章のファイルの %<*目印> から %</目印> までをそのまま読み込むので、文章は全体版と同じである。
+% 節、式、図、表、文献の番号は全体版に合わせる（build_excerpt.py が全体版の main.aux と比べて確かめる）。
+\pagestyle{plain}
+\makeatletter
+\renewcommand{\bibsection}{\section*{\bibname}}
+\makeatother
+% 見出しの前に置く。ページの残りが #1 より少なければ、改ページする
+\newcommand{\ExcerptNeed}[1]{\par
+  \ifdim\pagetotal>0pt \ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax \clearpage \fi\fi}
+% 章の番号を合わせ、章の見出しを書く（改ページしない）。#1 章の番号、#2 見出し、#3 直前の節の番号
+\newcommand{\ExcerptChapter}[3]{%
+  \setcounter{chapter}{#1}\setcounter{section}{#3}\setcounter{subsection}{0}%
+  \par\ExcerptNeed{45mm}\vspace{9mm}\noindent{\LARGE\headfont Chapter #1\quad #2}\par\nobreak\vspace{2mm}}
+% 章のファイル #1.tex の、目印 #2 の範囲を読み込む。\ExecuteMetaData は空行（段落の区切り）を捨てるので、
+% 行末を普通の行末として読み直す指定（\endlinechar=13）を付けて、同じ処理を行う
+\makeatletter
+\newcommand{\ExcerptFrom}[2]{%
+  \CatchFileBetweenTags\CatchFBT@tok{#1.tex}{#2}[\endlinechar=13\relax]%
+  \global\expandafter\CatchFBT@tok\expandafter{\expandafter}\the\CatchFBT@tok}
+\makeatother
+
+\begin{center}
+{\LARGE\headfont 修士論文本文（日本語版）\\[1mm] 1.3節，2.1節から2.3節，3.2節，5.3節}\\[4mm]
+{\large 一洋}\\[1mm]
+{\large 2026年12月24日}
+\end{center}
+\vspace{2mm}
+
+\noindent\textbf{この資料について}　修士論文の本文のうち，1.3節，2.1節から2.3節，3.2節，5.3節を抜き出したものである．章，節，式，図，表，参考文献の番号は，修士論文の全体版の番号である．この資料に含めていない節，図，表，付録への参照も，全体版の番号で示す．最後に，3.1.1節，3.1.2節，4.2.2節，5.2節から，関連する記述を示す．
+
+\ExcerptChapter{1}{Introduction}{2}
+\ExcerptFrom{Introduction}{purpose}
+
+\ExcerptChapter{2}{Problem Formulation and Methods}{0}
+\setcounter{figure}{1}   % 図 1 は 1.1 節にある
+\ExcerptFrom{ProblemFormulationAndMethods}{formulation}
+
+\ExcerptFrom{ProblemFormulationAndMethods}{compared}
+
+\ExcerptFrom{ProblemFormulationAndMethods}{method}
+
+\ExcerptChapter{3}{Dataset and Experimental Setup}{1}
+\ExcerptFrom{DatasetAndExperimentalSetup}{setup}
+
+\ExcerptFrom{DatasetAndExperimentalSetup}{hyper}
+
+\ExcerptFrom{DatasetAndExperimentalSetup}{impl}
+
+\ExcerptChapter{5}{Conclusion}{2}
+\ExcerptFrom{Conclusion}{future}
+
+\par\ExcerptNeed{45mm}\vspace{9mm}\noindent{\LARGE\headfont 関連する記述}\par\nobreak\vspace{2mm}
+
+\paragraph{3.1.1節「数式データベース」の最初の段落}
+\ExcerptFrom{DatasetAndExperimentalSetup}{dbfirst}
+
+\paragraph{3.1.2節「ケース」の最初の段落}
+\ExcerptFrom{DatasetAndExperimentalSetup}{casesfirst}
+
+\paragraph{4.2.2節「順列重要度と単一特徴の AUC」の最後の段落}
+\ExcerptFrom{ResultsAndDiscussion}{context}
+
+\paragraph{5.2節「Limitation」の，データに関する段落の一部}
+\ExcerptFrom{Conclusion}{descriptions}
+
+\bibliographystyle{elsarticle-num-names}
+\bibliography{../../paper/cace/refs}

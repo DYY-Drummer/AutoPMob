@@ -1,0 +1,4 @@
+% 先生に送る抜粋を組むための入口。main.tex を抜粋の指定つきで読み込む（中身は excerpt_body.tex）。
+% 組み方: 先に latexmk main.tex。そのあと python3 build_excerpt.py
+\def\ExcerptMode{}
+\input{main}
