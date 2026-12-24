@@ -247,12 +247,12 @@ $(\WText, \WVar)$ --- $\DiffRecATotal$ in Recall@20 and $\DiffMapATotal$ in MAP 
 growing the feature set of the reranker, retraining it at every step, and evaluating it on the same
 10 splits.
 \begin{enumerate}
-  \item Learning the weights: a reranker that reads only the two first-stage terms, $f_1$ and $f_2$,
+  \item Learning the weights: a reranker that reads only the two first-stage terms, $f_1$ and $f_6$,
     moves Recall@20 from \RecASameW{} to \RecARTwo{} and MAP from \MapASameW{} to \MapARTwo, and
     beats the baseline in only \WinsRecStepOne{} of the 10 splits in Recall@20 and \WinsMapStepOne{} in
-    MAP. Relearning how to weight the two terms does not raise the accuracy.
+    MAP. Learning how to weight the two terms does not raise the accuracy.
   \item Per-equation features: adding the other query--equation features raises the accuracy,
-    and specificity $f_6$ carries nearly all of the rise. Adding specificity alone raises Recall@20
+    and specificity $f_4$ carries nearly all of the rise. Adding specificity alone raises Recall@20
     to \RecASpec{} ($\DiffRecSpec$) and MAP to \MapASpec{} ($\DiffMapSpec$); adding all five
     reaches \RecARSeven{} ($\DiffRecStepTwo$) and \MapARSeven{} ($\DiffMapStepTwo$), in all 10
     splits. The benchmark makes this feature decisive: in \NReqThreeTrivial{} of the \NCases{} cases the query
@@ -278,11 +278,11 @@ splits (\thesisorpaper{Fig.~\ref{fig:mechanism}}{\ref{app:bucket}}).
 Permutation feature importance measures, without retraining, how much the trained reranker relies on
 each feature. We fixed the trained ten-feature reranker, shuffled the values of one feature among the
 candidates of each test case, and measured Recall@20 and MAP, averaging over \NPerm{} shuffles
-(Fig.~\ref{fig:pfi}). Shuffling the six variable-overlap features ($f_2$, $f_4$--$f_6$,
+(Fig.~\ref{fig:pfi}). Shuffling the six variable-overlap features ($f_1$--$f_4$,
 $g_{\mathrm{Comp}}$, $g_{\mathrm{Coh}}$) together lowers Recall@20 from \RecAProp{} to \PfiRecVar{}
 and MAP from \MapAProp{} to \PfiMapVar, in all 10 splits. Among single features, specificity matters
-most: shuffling it alone lowers Recall@20 to \PfiRecSpec. Shuffling the four topic features ($f_1$,
-$f_3$, $f_7$, $g_{\mathrm{Dom}}$) together leaves Recall@20 at \PfiRecTopic{} and MAP at
+most: shuffling it alone lowers Recall@20 to \PfiRecSpec. Shuffling the four topic features ($f_5$--$f_7$,
+$g_{\mathrm{Dom}}$) together leaves Recall@20 at \PfiRecTopic{} and MAP at
 \PfiMapTopic; the drops, \PfiDropRecTopic{} and \PfiDropMapTopic, are small but appear in all 10
 splits. Ablation, which retrains the reranker, and permutation importance, which does not, agree:
 the features that read variable overlap decide most of the accuracy.
@@ -296,8 +296,8 @@ each group shuffles all its features together.}
 \label{fig:pfi}
 \end{figure}
 
-Four of the ten features read topical closeness: the text similarity $f_1$, the latent similarity
-$f_3$, the domain match $f_7$, and the domain agreement $g_{\mathrm{Dom}}$. They rest on a
+Four of the ten features read topical closeness: the text similarity $f_6$, the latent similarity
+$f_7$, the domain match $f_5$, and the domain agreement $g_{\mathrm{Dom}}$. They rest on a
 reasonable expectation, that the equations of one model share a topic, yet adding the latter three
 one at a time did not raise Recall@20 in Setting~A. Added to the two-feature reranker, the domain match
 changed Recall@20 by $\DiffRecDomMatch$ (higher in \WinsRecDomMatch{} of the 10 splits) and the
@@ -330,19 +330,19 @@ incorrect equations come from.}
 \toprule
 Feature & Whole database & Within the candidates \\
 \midrule
-I/O Jaccard $f_2$ & $\AucFullIoJac \pm \AucFullIoJacSE$ & $\AucCandIoJac \pm \AucCandIoJacSE$ \\
-Specificity $f_6$ & $\AucFullSpec \pm \AucFullSpecSE$ & $\AucCandSpec \pm \AucCandSpecSE$ \\
-Latent similarity $f_3$ & $\AucFullLatent \pm \AucFullLatentSE$ & $\AucCandLatent \pm \AucCandLatentSE$ \\
-Text similarity $f_1$ & $\AucFullText \pm \AucFullTextSE$ & $\AucCandText \pm \AucCandTextSE$ \\
+I/O Jaccard $f_1$ & $\AucFullIoJac \pm \AucFullIoJacSE$ & $\AucCandIoJac \pm \AucCandIoJacSE$ \\
+Specificity $f_4$ & $\AucFullSpec \pm \AucFullSpecSE$ & $\AucCandSpec \pm \AucCandSpecSE$ \\
+Latent similarity $f_7$ & $\AucFullLatent \pm \AucFullLatentSE$ & $\AucCandLatent \pm \AucCandLatentSE$ \\
+Text similarity $f_6$ & $\AucFullText \pm \AucFullTextSE$ & $\AucCandText \pm \AucCandTextSE$ \\
 Domain agreement $g_{\mathrm{Dom}}$ & $\AucFullDomAgree \pm \AucFullDomAgreeSE$ & $\AucCandDomAgree \pm \AucCandDomAgreeSE$ \\
-Domain match $f_7$ & $\AucFullDomMatch \pm \AucFullDomMatchSE$ & $\AucCandDomMatch \pm \AucCandDomMatchSE$ \\
+Domain match $f_5$ & $\AucFullDomMatch \pm \AucFullDomMatchSE$ & $\AucCandDomMatch \pm \AucCandDomMatchSE$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsubsection{Why \ours{} outperforms the baseline}\label{sec:whybase}
 
-The two methods read the same query and the same fields of an equation, and relearning the weights
+The two methods read the same query and the same fields of an equation, and learning the weights
 of the two baseline terms adds nothing (\secref{sec:mechanism}). The difference lies in how
 they measure variable overlap. The variable term of the baseline, the I/O Jaccard, divides the
 shared variables by the union of the query variables and the equation variables. A ground-truth

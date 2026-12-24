@@ -96,7 +96,7 @@ A program formed the ground truths of the synthesized family (\NSynth{} cases,
 
 All ground truths meet requirements~1--3 of \secref{sec:formulation}. Because these
 requirements only count variables and equations, we also checked that each unknown can be assigned
-to an equation of its own. This check, too, only counts; an LLM judged on a sample alone whether the
+to an equation of its own. Neither examines the equations themselves; an LLM judged on a sample alone whether the
 equations then determine the outputs (\secref{sec:limitations}). We excluded \NExcluded{} generated cases from both training and
 evaluation: \NExcludedCross{} cross-source cases in which one ground-truth equation contains input
 variables only, so that some unknowns stay undetermined once the inputs are given, and one

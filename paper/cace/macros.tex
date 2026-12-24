@@ -10,3 +10,8 @@
 \newcommand{\movedfloat}[1]{\input{\PaperDir floats/#1}}
 % \thesisorpaper{text in the thesis}{text in the manuscript}
 \newcommand{\thesisorpaper}[2]{\ifthesis#1\else#2\fi}
+% appendix.tex wraps each appendix in \AppendixPart{name}\ifShowAppendixPart ... \fi. By default every appendix is
+% typeset in the order of the file. A document that needs another order redefines \AppendixPart so that it sets
+% \ShowAppendixParttrue for one name only, and inputs appendix.tex once per appendix.
+\newif\ifShowAppendixPart \ShowAppendixParttrue
+\providecommand{\AppendixPart}[1]{}

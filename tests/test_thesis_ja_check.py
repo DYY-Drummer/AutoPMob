@@ -58,6 +58,51 @@ def test_the_chapter_files_have_no_banned_phrase_and_the_excerpt_tags_exist():
     assert cj.tag_problems(chapters, (cj.HERE / cj.EXCERPT_BODY).read_text(encoding="utf-8")) == []
 
 
+AUX_THREE = "\n".join([r"\newlabel{app:prompts}{{Appendix A}{37}{}{chapter.1}{}}",
+                       r"\newlabel{app:hyper}{{Appendix B}{41}{}{chapter.2}{}}",
+                       r"\newlabel{app:papers}{{Appendix C}{43}{}{chapter.3}{}}",
+                       r"\newlabel{sec:intro}{{1}{1}{}{chapter.1}{}}"])
+
+
+def test_appendix_order_accepts_the_order_of_first_citation_and_an_uncited_last_appendix():
+    chapters = {"Introduction.tex": "指示を示す（\\appref{app:prompts}）．", "Conclusion.tex": "値は\\appref{app:hyper}に，指示は\\appref{app:prompts}に示す．"}
+    assert cj.appendix_order(chapters, AUX_THREE) == []
+
+
+def test_appendix_order_reports_an_appendix_first_cited_after_a_later_letter():
+    chapters = {"Introduction.tex": "値を示す（\\appref{app:hyper}）．", "Conclusion.tex": "指示を示す（\\appref{app:prompts}）．"}
+    assert cj.appendix_order(chapters, AUX_THREE) == [
+        "app:prompts (Appendix A) is first cited after app:hyper (Appendix B)"]
+
+
+def test_appendix_order_reports_an_uncited_appendix_that_precedes_a_cited_one():
+    chapters = {"Introduction.tex": "% \\appref{app:prompts}\n値を示す（\\appref{app:hyper}）．"}
+    assert cj.appendix_order(chapters, AUX_THREE) == [
+        "app:prompts (Appendix A) is not cited in the main text but precedes a cited appendix"]
+
+
+def test_heading_repeats_reports_a_paragraph_that_starts_with_its_own_heading():
+    tex = ("\\paragraph{LLM}\nLLM は，数式を選ぶ．\n\n\\paragraph{古典的検索のベースライン}\nベースラインは，順位付けする．\n\n"
+           "\\paragraph{記号による変数の照合}\\label{sec:symbols}\n手法は，変数を記号だけで照合する．\n\n"
+           "\\paragraph{LLM による生成}\nLLM は，知識を生成する．\n")
+    assert cj.heading_repeats({"a.tex": tex}) == ["a.tex: the text after the heading「LLM」starts with the same words",
+                                                 "a.tex: the text after the heading「古典的検索のベースライン」starts with the same words",
+                                                 "a.tex: the text after the heading「LLM による生成」starts with the same words"]
+
+
+def test_literal_reads_reports_the_verb_but_not_the_allowed_uses():
+    texts = {"a.tex": "特徴量を読むモデルである．\n% ソースを読まない\n技術者が数式を読む労力は小さい．変数を数式の表現から読み取った．",
+             "b.tex": "TRACE はソースを読まないうえ，データベースを読み込む費用がかかる．"}
+    assert cj.literal_reads(texts) == ["a.tex: 特徴量を読むモデルであ", "b.tex: はソースを読まないうえ，"]
+
+
+def test_the_chapter_files_follow_the_wording_rules():
+    """実物：段落の見出しの直後に同じ語を繰り返さず、「読む」を「用いる」の意味で使っていないこと."""
+    texts = {name: (cj.HERE / name).read_text(encoding="utf-8") for name in cj.CHAPTERS + [cj.ABSTRACT]}
+    assert cj.heading_repeats(texts) == []
+    assert cj.literal_reads(texts) == []
+
+
 def test_the_main_file_reads_every_chapter_and_the_shared_numbers():
     """実物：main.tex が 5 つの章のファイルと要旨、論文と同じ数値・付録を読み込むこと."""
     main = (cj.HERE / "main.tex").read_text(encoding="utf-8")

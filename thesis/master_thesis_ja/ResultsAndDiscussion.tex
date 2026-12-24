@@ -8,7 +8,7 @@ TRACE は，両 Setting の全10分割において，Recall@20 でベースラ�
 
 \subsection{ベースラインとの比較}\label{sec:overall}
 
-表\ref{tab:overall}と図\ref{fig:comparison}に，TRACE と古典的検索のベースラインの比較を示す．$N_1 = \NOne$ のとき，第1段階は，全10分割において，すべてのテスト用ケースのすべての正解数式を候補に含めた．TRACE は，すべての指標，両 Setting，全10分割においてベースラインを上回った．静的再ランキングは，Setting A で Recall@20 を\RecABase{}から\RecAProp{}（$\DiffRecAPropBase$）に，MAP を\MapABase{}から\MapAProp{}（$\DiffMapAPropBase$）に向上させ，Setting B で Recall@20 を\RecBBase{}から\RecBProp{}（$\DiffRecBPropBase$）に，MAP を\MapBBase{}から\MapBProp{}（$\DiffMapBPropBase$）に向上させた．学習型貪欲法は，MAP をさらに\MapAGreedy{}と\MapBGreedy{}に向上させた（\ref{sec:greedyresults}節）．BM25 と E5 を用いたベースラインのバリアントは，TF-IDF のベースラインを上回らなかった．その Recall@20 は，Setting A で\RecABm{}と\RecAEFive{}，Setting B で\RecBBm{}と\RecBEFive{}である．TRACE は，これらのバリアントも，すべての指標で全10分割において上回った（\appref{app:weights}）．
+表\ref{tab:overall}と図\ref{fig:comparison}に，TRACE と古典的検索のベースラインの比較を示す．$N_1 = \NOne$ のとき，第1段階は，全10分割において，すべてのテスト用ケースのすべての正解数式を候補に含めた．TRACE は，すべての指標，両 Setting，全10分割においてベースラインを上回った．静的再ランキングは，Setting A で Recall@20 を\RecABase{}から\RecAProp{}（$\DiffRecAPropBase$）に，MAP を\MapABase{}から\MapAProp{}（$\DiffMapAPropBase$）に向上させ，Setting B で Recall@20 を\RecBBase{}から\RecBProp{}（$\DiffRecBPropBase$）に，MAP を\MapBBase{}から\MapBProp{}（$\DiffMapBPropBase$）に向上させた．学習型貪欲法は，MAP をさらに\MapAGreedy{}と\MapBGreedy{}に向上させた（\ref{sec:greedyresults}節）．BM25 と E5 を用いたベースラインのバリアントは，TF-IDF のベースラインを上回らなかった．その Recall@20 は，Setting A で\RecABm{}と\RecAEFive{}，Setting B で\RecBBm{}と\RecBEFive{}であった．TRACE は，これらのバリアントも，すべての指標で全10分割において上回った（\appref{app:weights}）．
 
 \begin{table}[tbp]\centering
 \caption{全体比較．値は，10通りの層化分割の平均 $\pm$ 標準偏差である．Setting A は全評価ケース，Setting B は合成ケースだけを用いる．ベースラインは，TF-IDF のテキスト類似度と I/O Jaccard の重み付き和でデータベースのすべての数式を順位付けし，その重みは各分割の検証用ケースで選んだ．}
@@ -38,7 +38,7 @@ B & ベースライン & \RecBBase{} $\pm$ \RecBBaseSD{} & \MapBBase{} $\pm$ \Ma
 
 \subsection{ケースの特性別の性能}\label{sec:bycharacteristics}
 
-図\ref{fig:characteristic}に，ベースラインとの比較を，Setting A の正解数式の数別と入力変数の数別に示す．値は，10分割のテスト用ケース（異なるケース\NDistinctA{}件の延べ\NRecordsA{}件）をまとめて集計した．正解数式が1つのケースでは，両手法とも Recall@20 が\RecKOneProp{}であり，MAP は，静的再ランキングが\MapKOneProp{}，ベースラインが\MapKOneBase{}である．正解数式が2つ以上になると，差は正解数式の数とともに広がる．Recall@20 の差は，2式で $\DiffRecKTwo$，5式で $\DiffRecKFive$，10式で $\DiffRecKTen$ である．入力変数の数別では，Recall@20 の差は，5個以下の $\DiffRecInLow$ から，21個以上の $\DiffRecInHigh$ に広がる．
+図\ref{fig:characteristic}に，ベースラインとの比較を，Setting A の正解数式の数別と入力変数の数別に示す．値は，10分割のテスト用ケース（異なるケース\NDistinctA{}件の延べ\NRecordsA{}件）をまとめて集計した．その数値を\appref{app:bucket}に示す．正解数式が1つのケースでは，両手法とも Recall@20 が\RecKOneProp{}であり，MAP は，静的再ランキングが\MapKOneProp{}，ベースラインが\MapKOneBase{}であった．正解数式が2つ以上のケースでは，差は正解数式の数とともに広がった．Recall@20 の差は，2式で $\DiffRecKTwo$，5式で $\DiffRecKFive$，10式で $\DiffRecKTen$ であった．入力変数の数別では，Recall@20 の差は，5個以下の $\DiffRecInLow$ から，21個以上の $\DiffRecInHigh$ に広がった．
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=0.85\linewidth]{figures/fig_characteristic.pdf}
@@ -48,7 +48,7 @@ B & ベースライン & \RecBBase{} $\pm$ \RecBBaseSD{} & \MapBBase{} $\pm$ \Ma
 
 \subsection{逐次選択}\label{sec:greedyresults}
 
-静的再ランキング，推論時貪欲法，学習型貪欲法（\ref{sec:seq}節）を，同じ10分割で比較した．表\ref{tab:greedy}に結果を，図\ref{fig:greedy}に分割間のばらつきを示す．Recall@20 は，静的再ランキングを学習型貪欲法に変えても，Setting A で\RecAProp{}から\RecAGreedy{}に，Setting B で\RecBProp{}から\RecBGreedy{}に上がるだけである．上位20式が，すでにほぼすべての正解数式を含むからである．3つの方法の違いは，上位20式の中での数式の並べ方にある．推論時貪欲法は，MAP で静的再ランキングを，Setting A で $\DiffMapAInferProp$，Setting B で $\DiffMapBInferProp$ 上回った（どちらも全10分割）．学習型貪欲法は，MAP で推論時貪欲法を，Setting A で $\DiffMapAGreedyInfer$（10分割中\WinsMapAGreedyInfer{}分割），Setting B で $\DiffMapBGreedyInfer$（10分割中\WinsMapBGreedyInfer{}分割）上回った．学習型貪欲法と静的再ランキングの差は，正解数式が8つ以上のケースで大きくなる．このようなテスト用ケースは，10分割の延べで，Setting A に\NRecEightA{}件，Setting B に\NRecEightB{}件ある．これらのケースでは，学習型貪欲法は静的再ランキングを，MAP で $\DiffMapAEight$ と $\DiffMapBEight$，R-Precision で $\DiffRPrecAEight$ と $\DiffRPrecBEight$ 上回り（いずれも全10分割），Recall@20 で $\DiffRecAEight$ と $\DiffRecBEight$ 上回った（10分割中\WinsRecAEight{}分割と\WinsRecBEight{}分割）．このように，逐次選択は，それを導入する動機であった，正解数式の多いケースで効果がある．
+静的再ランキング，推論時貪欲法，学習型貪欲法（\ref{sec:seq}節）を，同じ10分割で比較した．表\ref{tab:greedy}に結果を，図\ref{fig:greedy}に分割間のばらつきを示す．Recall@20 は，静的再ランキングを学習型貪欲法に変えても，Setting A で\RecAProp{}から\RecAGreedy{}に，Setting B で\RecBProp{}から\RecBGreedy{}に上がるにとどまった．静的再ランキングの上位20式が，すでにほぼすべての正解数式を含んでいたからである．3つの方法の違いは，上位20式の中での数式の並べ方にある．推論時貪欲法は，MAP で静的再ランキングを，Setting A で $\DiffMapAInferProp$，Setting B で $\DiffMapBInferProp$ 上回った（どちらも全10分割）．学習型貪欲法は，MAP で推論時貪欲法を，Setting A で $\DiffMapAGreedyInfer$（10分割中\WinsMapAGreedyInfer{}分割），Setting B で $\DiffMapBGreedyInfer$（10分割中\WinsMapBGreedyInfer{}分割）上回った．学習型貪欲法と静的再ランキングの差は，正解数式が8つ以上のケースで大きかった．このようなテスト用ケースは，10分割の延べで，Setting A に\NRecEightA{}件，Setting B に\NRecEightB{}件ある．これらのケースでは，学習型貪欲法は静的再ランキングを，MAP で $\DiffMapAEight$ と $\DiffMapBEight$，R-Precision で $\DiffRPrecAEight$ と $\DiffRPrecBEight$ 上回り（いずれも全10分割），Recall@20 で $\DiffRecAEight$ と $\DiffRecBEight$ 上回った（10分割中\WinsRecAEight{}分割と\WinsRecBEight{}分割）．このように，逐次選択は，導入の狙いどおり，正解数式の多いケースで効果を発揮した．
 
 \begin{table}[tbp]\centering
 \caption{TRACE の3つの選択方法の比較．値は，10通りの層化分割の平均である．「正解数式が8つ以上のケースの MAP」の行は，そのようなケースだけで平均した値である．}
@@ -78,11 +78,11 @@ B & Recall@20 & \RecBProp{} & \RecBInfer{} & \RecBGreedy{} \\
 \label{fig:greedy}
 \end{figure}
 
-学習型貪欲法の学習時の参照集合は正解数式から成るが，推論時の参照集合は MLP 自身が選んだ数式から成り，誤った数式を含みうる（\ref{sec:seq}節）．この違いが，学習型貪欲法の推論時貪欲法に対する向上が小さい理由である可能性がある．また，学習では，正解数式を，第1段階の順位という1つの決まった順序で参照集合に加える．ほかの順序も考えられる．たとえば，出力変数を決める数式から始め，すでに加えた数式に現れる未知の変数を決める数式を次に加える順序である．学習時と推論時の違いを埋める方法も考えられる．たとえば，学習時に，参照集合の正解数式の一部を MLP 自身が選んだ数式に置き換える方法である．これらの順序や方法との比較は，今後の課題である（\ref{sec:future}節）．
+学習型貪欲法の学習時の参照集合は正解数式から成るが，推論時の参照集合は MLP 自身が選んだ数式から成り，誤った数式を含みうる（\ref{sec:seq}節）．この違いが，学習型貪欲法の推論時貪欲法に対する向上が小さかった理由である可能性がある．また，学習では，正解数式を，第1段階の順位という1つの決まった順序で参照集合に加える．ほかの順序も考えられる．たとえば，出力変数を決める数式から始め，すでに加えた数式に現れる未知の変数を決める数式を次に加える順序である．学習時と推論時の違いを埋める方法も考えられる．たとえば，学習時に，参照集合の正解数式の一部を MLP 自身が選んだ数式に置き換える方法である．これらの順序や方法との比較は，今後の課題である（\ref{sec:future}節）．
 
 \subsection{LLM との比較}\label{sec:llmresults}
 
-表\ref{tab:llm}に，静的再ランキングおよびベースラインと，2つの LLM の比較を示す．Setting A の Recall@20 は，TRACE が\RecAProp{}，Opus 5.5 が\RecAOpus{}，Haiku 5.5 が\RecAHaiku{}であった．TRACE は，両 Setting の全10分割において，Recall@20 と MAP@20 で2つの LLM を上回った．Setting A における Opus 5.5 との差は，平均で Recall@20 が\GapRecAOpusProp{}，MAP@20 が\GapMapTwAOpusProp{}である．Opus 5.5 は，両 Setting の全10分割において，両指標でベースラインを上回った．その差は，Setting A で Recall@20 が\GapRecAOpusBase{}，MAP@20 が\GapMapTwAOpusBase{}，Setting B で\GapRecBOpusBase{}と\GapMapTwBOpusBase{}である．Haiku 5.5 は，全10分割において，両指標でベースラインを下回った．
+表\ref{tab:llm}に，静的再ランキングおよびベースラインと，2つの LLM の比較を示す．Setting A の Recall@20 は，TRACE が\RecAProp{}，Opus 5.5 が\RecAOpus{}，Haiku 5.5 が\RecAHaiku{}であった．TRACE は，両 Setting の全10分割において，Recall@20 と MAP@20 で2つの LLM を上回った．Setting A における Opus 5.5 との差は，平均で Recall@20 が\GapRecAOpusProp{}，MAP@20 が\GapMapTwAOpusProp{}であった．Opus 5.5 は，両 Setting の全10分割において，両指標でベースラインを上回った．その差は，Setting A で Recall@20 が\GapRecAOpusBase{}，MAP@20 が\GapMapTwAOpusBase{}，Setting B で\GapRecBOpusBase{}と\GapMapTwBOpusBase{}であった．Haiku 5.5 は，全10分割において，両指標でベースラインを下回った．
 
 \begin{table}[tbp]\centering
 \caption{LLM との比較．値は，10通りの層化分割の平均 $\pm$ 標準偏差である．LLM は各ケースに3回回答し，ケースの値は3回の回答の平均とした．LLM は20式だけを返すので，MAP ではなく MAP@20 を用いた．}
@@ -142,27 +142,27 @@ Haiku 5.5 & \RecSingleHaiku{} $\pm$ \RecSingleHaikuSD{} & \MapTwSingleHaiku{} $\
 \end{tabular}
 \end{table}
 
-LLM の回答は，実行のたびに変わる．1つのケースの3回の実行における Recall@20 の標準偏差は，平均で Opus 5.5 が\RunSdOpus{}，Haiku 5.5 が\RunSdHaiku{}であり，3回の Recall@20 が同じであったケースは，それぞれ\RunSameOpus{}\%と\RunSameHaiku{}\%であった．返された ID も，実行の間で比べた．2回の実行で返された ID の集合の Jaccard 係数は，平均で\JaccardOpus{}と\JaccardHaiku{}であり，3回とも同じ ID を同じ順序で返したケースは\SameListOpus{}\%と\SameListHaiku{}\%であった．
+LLM の回答は，実行のたびに変わった．1つのケースの3回の実行における Recall@20 の標準偏差は，平均で Opus 5.5 が\RunSdOpus{}，Haiku 5.5 が\RunSdHaiku{}であり，3回の Recall@20 が同じであったケースは，それぞれ\RunSameOpus{}\%と\RunSameHaiku{}\%であった．返された ID も，実行の間で比べた．2回の実行で返された ID の集合の Jaccard 係数は，平均で\JaccardOpus{}と\JaccardHaiku{}であり，3回とも同じ ID を同じ順序で返したケースは\SameListOpus{}\%と\SameListHaiku{}\%であった．
 
 LLM には，20個の ID を，重複なく，すべてデータベースから選んで列挙するように指示した（\appref{app:prompts}）．回答は，この指示に従わないこともあった．Opus 5.5 は，すべての呼び出しに回答し，\NCalls{}件の回答のうち\OpusAsInstructed{}件（\ShareOpusAsInstructed{}\%）で指示に従った．\OpusUnderTwenty{}件は異なる ID が20個未満，\OpusOverTwenty{}件は20個超であり，\OpusRepeatedId{}件は同じ ID を繰り返し，\OpusInvalidId{}件はデータベースにない ID を含んでいた．Haiku 5.5 では，サービスの安全フィルタが\HaikuRefusals{}件（\ShareHaikuRefusals{}\%）の呼び出しを停止し，回答が得られなかった（\ref{sec:metrics}節）．指示に従った回答は\HaikuAsInstructed{}件（\ShareHaikuAsInstructed{}\%）であり，\HaikuOverTwenty{}件は異なる ID が20個超，\HaikuUnderTwenty{}件は20個未満，\HaikuRepeatedId{}件は同じ ID を繰り返した．
 
-\NCalls{}回の呼び出しの費用は，2026年11月時点の価格 \cite{AnthropicPricing} で，Opus 5.5 が\CostOpus{}米ドル，Haiku 5.5 が\CostHaiku{}米ドル，合計\CostTotal{}米ドルであった．このうち，サービス側に保存したデータベースを呼び出しのたびに読む費用が，それぞれ\ReadShareOpus{}\%と\ReadShareHaiku{}\%を占めた．
+\NCalls{}回の呼び出しの費用は，2026年11月時点の価格 \cite{AnthropicPricing} で，Opus 5.5 が\CostOpus{}米ドル，Haiku 5.5 が\CostHaiku{}米ドル，合計\CostTotal{}米ドルであった．このうち，サービス側に保存したデータベースを呼び出しのたびに読み込む費用が，それぞれ\ReadShareOpus{}\%と\ReadShareHaiku{}\%を占めた．
 
 \section{性能向上の要因分析}\label{sec:factors}
 
-向上の要因を，3つの分析で調べた．アブレーションは，特徴量を段階的に増やしてモデルを学習し直し，精度の変化を見る分析である．順列重要度（permutation feature importance）は，学習済みのモデルで，特徴量の値を候補の間で入れ替えたときの精度の低下を見る分析である．単一特徴の AUC は，1つの特徴量だけで正解数式を不正解の数式からどれだけ分離できるかを，ROC 曲線（receiver operating characteristic curve）の下の面積（area under the curve, AUC）で測る分析である．アブレーションと順列重要度のどちらでも，ベースラインに対する向上の要因は変数重複の特徴量にあり，トピックの特徴量の寄与は小さかった．単一特徴の AUC でも，I/O Jaccard と特異度が，トピックの4個の特徴量を上回った．最後に，これらの結果から，TRACE がベースラインを上回る理由を説明する．
+向上の要因を，3つの分析で調べた．アブレーションは，特徴量を段階的に増やしてモデルを学習し直し，精度の変化を測る分析である．順列重要度（permutation feature importance）は，学習済みのモデルで，特徴量の値を候補の間で入れ替えたときの精度の低下を測る分析である．単一特徴の AUC は，1つの特徴量だけで正解数式を不正解の数式からどれだけ分離できるかを，ROC 曲線（receiver operating characteristic curve）の下の面積（area under the curve, AUC）で測る分析である．アブレーションと順列重要度のどちらでも，ベースラインに対する向上の要因は変数重複の特徴量にあり，トピックの特徴量の寄与は小さかった．単一特徴の AUC でも，I/O Jaccard と特異度が，トピックの4個の特徴量を上回った．最後に，これらの結果から，TRACE がベースラインを上回る理由を説明する．
 
 \subsection{アブレーション}\label{sec:mechanism}
 
-静的再ランキングは，第1段階と同じ重み $(\WText, \WVar)$ を用いるベースラインに対して，Setting A で Recall@20 を $\DiffRecATotal$，MAP を $\DiffMapATotal$ 向上させる．この向上を分解するために，再ランキングのモデルの特徴量を段階的に増やし，各段階で学習し直し，同じ10分割で評価した．
+静的再ランキングは，第1段階と同じ重み $(\WText, \WVar)$ を用いるベースラインに対して，Setting A で Recall@20 を $\DiffRecATotal$，MAP を $\DiffMapATotal$ 向上させた．この向上を分解するために，再ランキングのモデルの特徴量を段階的に増やし，各段階で学習し直し，同じ10分割で評価した．
 
 \begin{enumerate}
-\item 重みの学習：第1段階の2つの項，すなわち I/O Jaccard $f_1$ とテキスト類似度 $f_6$ だけを読むモデルでは，Recall@20 は\RecASameW{}から\RecARTwo{}に，MAP は\MapASameW{}から\MapARTwo{}に変わる．このモデルがベースラインを上回ったのは，10分割のうち，Recall@20 で\WinsRecStepOne{}分割，MAP で\WinsMapStepOne{}分割だけである．2つの項の重みを学習し直しても，精度は向上しない．
-\item 数式ごとの特徴量：ほかのクエリ--数式間特徴を加えると精度が向上し，その向上のほぼすべてを特異度 $f_4$ が担う．特異度だけを加えると，Recall@20 は\RecASpec{}（$\DiffRecSpec$）に，MAP は\MapASpec{}（$\DiffMapSpec$）に向上する．5個すべてを加えると，全10分割において，\RecARSeven{}（$\DiffRecStepTwo$）と\MapARSeven{}（$\DiffMapStepTwo$）に達する．特異度だけで向上のほぼすべてが得られるのは，ベンチマークの性質による．\NCases{}件のうち\NReqThreeTrivial{}件では，クエリが正解集合のすべての変数を列挙しているので（\ref{sec:cases}節），すべての正解数式の特異度が1になる．
-\item 集合考慮特徴：3個を加えると，Recall@20 は\RecAProp{}（$\DiffRecStepThree$，10分割中\WinsRecStepThree{}分割）に，MAP は\MapAProp{}（$\DiffMapStepThree$，全\WinsMapStepThree{}分割）に向上する．Recall@20 は\RecARSeven{}の時点で向上の余地が小さいので，集合考慮特徴は，主に上位20式の中で正解数式の順位を押し上げる．
+\item 重みの学習：第1段階の2つの項，すなわち I/O Jaccard $f_1$ とテキスト類似度 $f_6$ だけを入力とするモデルでは，Recall@20 は\RecASameW{}から\RecARTwo{}に，MAP は\MapASameW{}から\MapARTwo{}に変わった．このモデルがベースラインを上回ったのは，10分割のうち，Recall@20 で\WinsRecStepOne{}分割，MAP で\WinsMapStepOne{}分割だけであった．すなわち，2つの項の重みを学習で決めても，精度は向上しなかった．
+\item 数式ごとの特徴量：ほかのクエリ--数式間特徴を加えると精度が向上し，その向上のほぼすべては特異度 $f_4$ によるものであった．特異度だけを加えると，Recall@20 は\RecASpec{}（$\DiffRecSpec$）に，MAP は\MapASpec{}（$\DiffMapSpec$）に向上した．5個すべてを加えると，全10分割において，\RecARSeven{}（$\DiffRecStepTwo$）と\MapARSeven{}（$\DiffMapStepTwo$）に達した．特異度だけで向上のほぼすべてが得られたのは，ベンチマークの性質による．\NCases{}件のうち\NReqThreeTrivial{}件では，クエリが正解集合のすべての変数を列挙しているので（\ref{sec:cases}節），すべての正解数式の特異度が1になる．
+\item 集合考慮特徴：3個を加えると，Recall@20 は\RecAProp{}（$\DiffRecStepThree$，10分割中\WinsRecStepThree{}分割）に，MAP は\MapAProp{}（$\DiffMapStepThree$，全\WinsMapStepThree{}分割）に向上した．Recall@20 は\RecARSeven{}の時点で向上の余地が小さかったので，集合考慮特徴は，主に上位20式の中で正解数式の順位を上げた．
 \end{enumerate}
 
-集合考慮特徴を，7個のクエリ--数式間特徴に1個ずつ加えると，MAP は，相補性で $\DiffMapComp$，一貫性で $\DiffMapCoh$ 向上し（いずれも全10分割），ドメイン一致度で $\DiffMapDomAgree$ 向上する（10分割中\WinsMapDomAgree{}分割）．3個すべてを加えたときの向上（$\DiffMapStepThree$）は，相補性または一貫性を単独で加えたときとほぼ同じであり，この2つの効果は重なっている．集合考慮特徴による MAP の向上は，正解数式が1つのケースでは $\LiftMapKOne$ である．このケースには，候補と関係を持つほかの正解数式がない．正解数式が2つ以上のケースでは，どの数でも，全10分割において $\LiftMapKMin$ から $\LiftMapKMax$ である（図\ref{fig:mechanism}）．
+集合考慮特徴を，7個のクエリ--数式間特徴に1個ずつ加えると，MAP は，相補性で $\DiffMapComp$，一貫性で $\DiffMapCoh$ 向上し（いずれも全10分割），ドメイン一致度で $\DiffMapDomAgree$ 向上した（10分割中\WinsMapDomAgree{}分割）．3個すべてを加えたときの向上（$\DiffMapStepThree$）は，相補性または一貫性を単独で加えたときとほぼ同じであり，この2つの効果は重なっていた．集合考慮特徴による MAP の向上は，正解数式が1つのケースでは $\LiftMapKOne$ であった．このケースには，候補と関係を持つほかの正解数式がない．正解数式が2つ以上のケースでは，どの数でも，全10分割において $\LiftMapKMin$ から $\LiftMapKMax$ であった（図\ref{fig:mechanism}）．
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=1.00\linewidth]{figures/fig_mechanism.pdf}
@@ -172,7 +172,7 @@ LLM には，20個の ID を，重複なく，すべてデータベースから�
 
 \subsection{順列重要度と単一特徴の AUC}\label{sec:nullresult}
 
-本節では，順列重要度と単一特徴の AUC の結果を示す．順列重要度では，10個の特徴量で学習した再ランキングのモデルを固定し，各テスト用ケースの候補の間で1つの特徴量の値を入れ替え，Recall@20 と MAP を測った．入れ替えによる低下は，モデルがその特徴量にどれだけ依存しているかを表す．値は，\NPerm{}回の入れ替えの平均である（図\ref{fig:pfi}）．変数重複の6個の特徴量を同時に入れ替えると，全10分割において，Recall@20 は\RecAProp{}から\PfiRecVar{}に，MAP は\MapAProp{}から\PfiMapVar{}に低下する．単独の特徴量では特異度の影響が最も大きく，特異度だけを入れ替えると，Recall@20 は\PfiRecSpec{}に低下する．トピックの4個の特徴量を同時に入れ替えると，全10分割において，Recall@20 は\PfiRecTopic{}に，MAP は\PfiMapTopic{}に低下する．低下の幅は，\PfiDropRecTopic{}と\PfiDropMapTopic{}である．モデルを学習し直すアブレーションと，学習し直さない順列重要度の結果は一致する．すなわち，変数重複の特徴量が，精度の大部分を決める．
+本節では，順列重要度と単一特徴の AUC の結果を示す．順列重要度では，10個の特徴量で学習した再ランキングのモデルを固定し，各テスト用ケースの候補の間で1つの特徴量の値を入れ替え，Recall@20 と MAP を測った．入れ替えによる低下は，モデルがその特徴量にどれだけ依存しているかを表す．値は，\NPerm{}回の入れ替えの平均である（図\ref{fig:pfi}）．変数重複の6個の特徴量を同時に入れ替えると，全10分割において，Recall@20 は\RecAProp{}から\PfiRecVar{}に，MAP は\MapAProp{}から\PfiMapVar{}に低下した．単独の特徴量では特異度の影響が最も大きく，特異度だけを入れ替えると，Recall@20 は\PfiRecSpec{}に低下した．トピックの4個の特徴量を同時に入れ替えると，全10分割において，Recall@20 は\PfiRecTopic{}に，MAP は\PfiMapTopic{}に低下した．低下の幅は，\PfiDropRecTopic{}と\PfiDropMapTopic{}であった．モデルを学習し直すアブレーションと，学習し直さない順列重要度の結果は一致した．すなわち，変数重複の特徴量が，精度の大部分を決めていた．
 
 \begin{figure}[tbp]\centering
 \includegraphics[width=0.70\linewidth]{figures/fig_pfi.pdf}
@@ -182,7 +182,7 @@ LLM には，20個の ID を，重複なく，すべてデータベースから�
 
 トピックの4個の特徴量は，1つのモデルの数式は同じトピックに属するという期待に基づく．しかし，第1段階のスコアに含まれるテキスト類似度を除く3個を，1個ずつ加えても，Setting A の Recall@20 は向上しなかった．2個の特徴量のモデルに加えたときの Recall@20 の変化は，ドメイン一致で $\DiffRecDomMatch$（10分割中\WinsRecDomMatch{}分割で向上），潜在意味類似度で $\DiffRecLatent$（10分割中\WinsRecLatent{}分割で向上）であった．7個の特徴量のモデルにドメイン一致度を加えたときの Recall@20 の変化は，$\DiffRecDomAgree$（10分割中\WinsRecDomAgree{}分割で向上）であった．ただし，MAP は $\DiffMapDomAgree$ 向上した（\ref{sec:mechanism}節）．ドメインラベルを粗くしても，効果はなかった．表記の統一，100グループへのクラスタリング，40グループへのクラスタリングの3通りでラベルを統合したうえでドメイン一致を加えると，Recall@20 の変化は $\DiffRecMergeWorst$ から $\DiffRecMergeBest$ であった．
 
-トピックの特徴量の寄与が小さいのは，変数重複の特徴量だけで，正解の候補と不正解の候補をほぼ分離できるからである．各特徴量の AUC は，次のように求めた．各ケースの中で，正解数式と不正解の数式のすべての対を作り，正解数式のほうが特徴量の値が高い対の割合を求め，ケースで平均した．値が同じ対は，0.5個と数えた．不正解の数式は，データベース全体から取る場合と，候補から取る場合の2通りとした（表\ref{tab:auc}）．候補の中では，AUC は I/O Jaccard が\AucCandIoJac{}，特異度が\AucCandSpec{}であり，潜在意味類似度の\AucCandLatent{}とテキスト類似度の\AucCandText{}を上回る．トピックの特徴量も正解数式を分離するが，その程度は，モデルがすでに持っている特徴量より低い．
+トピックの特徴量の寄与が小さかったのは，変数重複の特徴量だけで，正解の候補と不正解の候補をほぼ分離できるからである．各特徴量の AUC は，次のように求めた．各ケースの中で，正解数式と不正解の数式のすべての対を作り，正解数式のほうが特徴量の値が高い対の割合を求め，ケースで平均した．値が同じ対は，0.5個と数えた．不正解の数式は，データベース全体から取る場合と，第1段階の候補から取る場合の2通りとした（表\ref{tab:auc}）．第1段階の候補内では，AUC は I/O Jaccard が\AucCandIoJac{}，特異度が\AucCandSpec{}であり，潜在意味類似度の\AucCandLatent{}とテキスト類似度の\AucCandText{}を上回った．トピックの特徴量も正解数式を分離したが，その程度は，モデルがすでに持っている特徴量より低かった．
 
 \begin{table}[tbp]\centering
 \caption{1つの特徴量だけで，正解数式を不正解の数式からどれだけ分離できるかを表す AUC．値は，Setting A のケースにおける平均 $\pm$ 標準誤差である．2つの列は，不正解の数式をどこから取るかが異なる．}
@@ -191,7 +191,7 @@ LLM には，20個の ID を，重複なく，すべてデータベースから�
 \setlength{\tabcolsep}{8pt}
 \begin{tabular}{@{}lcc@{}}
 \toprule
-特徴量 & データベース全体 & 候補の中 \\
+特徴量 & データベース全体 & 第1段階の候補内 \\
 \midrule
 I/O Jaccard $f_1$ & \AucFullIoJac{} $\pm$ \AucFullIoJacSE{} & \AucCandIoJac{} $\pm$ \AucCandIoJacSE{} \\
 特異度 $f_4$ & \AucFullSpec{} $\pm$ \AucFullSpecSE{} & \AucCandSpec{} $\pm$ \AucCandSpecSE{} \\
@@ -204,14 +204,14 @@ I/O Jaccard $f_1$ & \AucFullIoJac{} $\pm$ \AucFullIoJacSE{} & \AucCandIoJac{} $\
 \end{table}
 
 %<*context>
-TRACE は，Kato and Kano \cite{CombineEq} の数式結合手法と異なり，説明文と各数式の文脈テキストも読む．しかし，本ベンチマークでは，クエリ変数を正解数式の記号から取っているので（\ref{sec:cases}節），順位の大部分は変数重複で決まり，説明文と文脈テキストを比べる特徴量の寄与は小さかった．説明文と文脈テキストが必要になるのは，変数だけでは数式を決められない場合である．たとえば，複数の組み合わせが要件を満たし，技術者がどれを求めているかが説明文からしか分からない場合である．このような場合における文脈テキストの有効性の検証は，今後の課題である（\ref{sec:future}節）．
+TRACE は，Kato and Kano \cite{CombineEq} の数式結合手法と異なり，説明文と各数式の文脈テキストも用いる．しかし，本ベンチマークでは，クエリ変数を正解数式の記号から取っているので（\ref{sec:cases}節），順位の大部分は変数重複で決まり，説明文と文脈テキストを比べる特徴量の寄与は小さかった．説明文と文脈テキストが必要になるのは，変数だけでは数式を決められない場合である．たとえば，複数の組み合わせが要件を満たし，技術者がどれを求めているかが説明文からしか分からない場合である．このような場合における文脈テキストの有効性の検証は，今後の課題である（\ref{sec:future}節）．
 %</context>
 
 \subsection{TRACE がベースラインを上回る理由}\label{sec:whybase}
 
-2つの手法は，同じクエリと，数式の同じ項目を読む．また，ベースラインの2つの項の重みを学習し直しても，精度は向上しない（\ref{sec:mechanism}節）．違いは，変数重複の測り方にある．ベースラインの変数の項である I/O Jaccard は，共有する変数の数を，クエリ変数と数式の変数の和集合の大きさで割る．正解数式が含む変数は少ないが，クエリはモデル全体の変数を列挙する．入力変数が5個以下のケースでは，正解数式の変数は平均\VarsGtInLow{}個，クエリ変数は平均\QueryVarsInLow{}個であり，入力変数が21個以上のケースでは，\VarsGtInHigh{}個と\QueryVarsInHigh{}個である．そのため，正解数式の I/O Jaccard は，平均で\JacGtInLow{}から\JacGtInHigh{}に下がり，クエリとより多くの変数を共有する不正解の数式に追い越される．特異度は，共有する変数の数を数式の変数の数だけで割るので，クエリ変数だけを含む正解数式では，クエリ変数の数によらず1である．
+2つの手法は，同じクエリと，数式の同じ項目を用いる．また，ベースラインの2つの項の重みを学習で決めても，精度は向上しなかった（\ref{sec:mechanism}節）．違いは，変数重複の測り方にある．ベースラインの変数の項である I/O Jaccard は，共有する変数の数を，クエリ変数と数式の変数の和集合の大きさで割る．正解数式が含む変数は少ないが，クエリはモデル全体の変数を列挙する．入力変数が5個以下のケースでは，正解数式の変数は平均\VarsGtInLow{}個，クエリ変数は平均\QueryVarsInLow{}個であり，入力変数が21個以上のケースでは，\VarsGtInHigh{}個と\QueryVarsInHigh{}個である．そのため，正解数式の I/O Jaccard は，平均で\JacGtInLow{}から\JacGtInHigh{}に下がり，クエリとより多くの変数を共有する不正解の数式の値を下回る．特異度は，共有する変数の数を数式の変数の数だけで割るので，クエリ変数だけを含む正解数式では，クエリ変数の数によらず1である．
 
-この違いは，3つの観察を説明する．第一に，特異度だけで，Recall@20 の向上のほぼすべてが得られる（\ref{sec:mechanism}節）．第二に，2つの手法の差は，入力変数の数と正解数式の数とともに広がる（図\ref{fig:characteristic}）．第三に，正解集合が1式だけのケースでは，2つの手法の Recall@20 は等しい（\ref{sec:bycharacteristics}節）．このとき，クエリはその数式の変数だけを列挙するので，I/O Jaccard が1になるからである．集合考慮特徴は，数式を1式ずつスコア化する方法では得られない情報を加える．すなわち，候補を上位の数式と比べることで，上位20式の中で正解数式の順位を押し上げる（MAP で $\DiffMapStepThree$）．
+この違いは，3つの観察を説明する．第一に，特異度だけで，Recall@20 の向上のほぼすべてが得られた（\ref{sec:mechanism}節）．第二に，2つの手法の差は，入力変数の数と正解数式の数とともに広がった（図\ref{fig:characteristic}）．第三に，正解集合が1式だけのケースでは，2つの手法の Recall@20 は等しかった（\ref{sec:bycharacteristics}節）．このとき，クエリはその数式の変数だけを列挙するので，I/O Jaccard が1になるからである．集合考慮特徴は，数式を1式ずつスコア化する方法では得られない情報を加える．すなわち，候補を上位の数式と比べることで，上位20式の中で正解数式の順位を上げる（MAP で $\DiffMapStepThree$）．
 
 この優位性は，ベンチマークの性質，すなわち，クエリが正解集合のすべての変数を列挙していることに基づく．モデルの中間変数を省いたクエリでは，中間変数を含む正解数式の特異度は1を下回る．したがって，ここで測った向上が，そのようなクエリでも得られるとは限らない．そのようなクエリでの評価は，今後の課題である（\ref{sec:future}節）．
 
@@ -223,33 +223,33 @@ TRACE が上位20式に含めなかった正解数式を分析し（\ref{sec:why
 
 手法が正解数式を上位20式に含めなかったことを，見落としと呼ぶ．候補はすべての正解数式を含んでいたので（\ref{sec:overall}節），TRACE の見落としはすべて，第1段階ではなく第2段階で生じた．10分割の Setting A のテスト用ケースのうち，静的再ランキングがケースのすべての正解数式を上位20式に含めたのは\PctCompleteAProp{}\%であり，ベースラインでは\PctCompleteABase{}\%，Opus 5.5 では\PctCompleteAOpus{}\%であった．静的再ランキングが正解数式を見落とすかどうかは，データベースの数式のうち，クエリ変数だけを含む数式，すなわち特異度が1の数式の数に依存した．このような数式の数は，1ケースあたり中央値で\NCovMedianA{}個であり，\NCases{}件のうち\NCovOverA{}件（\PctCovOverA{}\%）では，提示する数式の数である20個を超える．20個以下のテスト用ケースでは，静的再ランキングは，全10分割において，正解数式を1つも見落とさなかった．20個を超えるテスト用ケースでは，その Recall@20 は\RecAOverProp{}であった．ベースラインの Recall@20 は，この2つのグループで\RecAWithinBase{}と\RecAOverBase{}，Opus 5.5 は\RecAWithinOpus{}と\RecAOverOpus{}であった．Setting B でも，静的再ランキングは，20個以下のケースで正解数式を1つも見落とさなかった．
 
-原因は，第2段階が上位20式を選ぶ方法にある．入れ替えの影響が最も大きい特徴量は，特異度である（\ref{sec:nullresult}節）．特異度は，クエリ変数だけを含む数式で最大の1になるので，再ランキングのモデルは，そのような数式を上位に置く．上位20式に入った2つの数式の特異度が異なるとき，特異度の高いほうが上位にある対は\PctPairsInOrderA{}\%である．本ベンチマークでは，ほぼすべての正解数式が，クエリ変数だけを含む（\ref{sec:mechanism}節）．クエリ変数だけを含む数式がデータベースに20個を超えてあると，上位20式はそのすべてを含められない．このようなケースの上位20式は，クエリ変数だけを含む数式を平均\NOneInListOverA{}個含み，残りは特異度のより低い数式である．クエリ変数だけを含む数式のうちどれが上位20式に入るかは，特異度以外の特徴量で決まる．しかし，特異度以外の特徴量は，クエリ変数だけを含む正解数式と不正解の数式を区別できないことがある．数式の変数をクエリと比べる4個の特徴量は，同じ変数を持つ2つの数式に対して同じ値になる．たとえば，反応器の濃度の偏差についての線形化した収支式と，温度の偏差についての線形化した収支式は，同じ変数を持つ．その結果，Setting A のテスト用ケースの上位20式は，クエリ変数だけを含む不正解の数式を平均\CompCoveredAProp{}個含む．これらの数式が入る分だけ，定義式や定常状態の式のようにクエリと共有する変数の少ない正解数式が，上位20式に入らなくなる．
+原因は，第2段階が上位20式を選ぶ方法にある．入れ替えの影響が最も大きい特徴量は，特異度である（\ref{sec:nullresult}節）．特異度は，クエリ変数だけを含む数式で最大の1になるので，再ランキングのモデルは，そのような数式を上位に置く．上位20式に入った2つの数式の特異度が異なるとき，特異度の高いほうが上位にある対は\PctPairsInOrderA{}\%であった．本ベンチマークでは，ほぼすべての正解数式が，クエリ変数だけを含む（\ref{sec:mechanism}節）．クエリ変数だけを含む数式がデータベースに20個を超えてあると，上位20式はそのすべてを含められない．このようなケースの上位20式は，クエリ変数だけを含む数式を平均\NOneInListOverA{}個含み，残りは特異度のより低い数式であった．クエリ変数だけを含む数式のうちどれが上位20式に入るかは，特異度以外の特徴量で決まる．しかし，特異度以外の特徴量は，クエリ変数だけを含む正解数式と不正解の数式を区別できないことがある．数式の変数をクエリと比べる4個の特徴量は，同じ変数を持つ2つの数式に対して同じ値になる．たとえば，反応器の濃度の偏差についての線形化した収支式と，温度の偏差についての線形化した収支式は，同じ変数を持つ．その結果，Setting A のテスト用ケースの上位20式は，クエリ変数だけを含む不正解の数式を平均\CompCoveredAProp{}個含んでいた．これらの数式が上位20式に入るため，定義式や定常状態の式のようにクエリと共有する変数の少ない正解数式が，上位20式から外れる．
 
-乱数シード\FirstSeed{}の分割について，見落とした数式を上位20式に入れるのに使える特徴量があったかを調べた．この分割の\NErrCases{}件のテスト用ケースは\NErrGt{}個の正解数式を持ち，静的再ランキングは，そのうち\NMissed{}個を上位20式に入れられなかった（Recall@20 は\ErrRecall{}）．見落としのない\NSolved{}件は，平均で正解数式が\MeanKSolved{}個，入力変数が\MeanInSolved{}個であるのに対し，見落としのある\NUnsolved{}件は，\MeanKUnsolved{}個と\MeanInUnsolved{}個である．見落としのある各ケースで，見落とした数式のそれぞれを，上位20式に入った不正解の数式のそれぞれと対にし，見落とした数式のほうが特徴量の値が高い対の割合を求めた．値が同じ対は，0.5個と数えた．ケースで平均したこの割合は，潜在意味類似度で\RescueLatent{}，テキスト類似度で\RescueText{}，特異度で\RescueSpec{}，I/O Jaccard で\RescueJac{}であり，どれも0.5の付近かそれ以下である．
+乱数シード\FirstSeed{}の分割について，見落とした数式を上位20式に入れるのに使える特徴量があったかを調べた．この分割の\NErrCases{}件のテスト用ケースは\NErrGt{}個の正解数式を持ち，静的再ランキングは，そのうち\NMissed{}個を上位20式に入れられなかった（Recall@20 は\ErrRecall{}）．見落としのない\NSolved{}件は，平均で正解数式が\MeanKSolved{}個，入力変数が\MeanInSolved{}個であったのに対し，見落としのある\NUnsolved{}件は，\MeanKUnsolved{}個と\MeanInUnsolved{}個であった．見落としのある各ケースで，見落とした数式のそれぞれを，上位20式に入った不正解の数式のそれぞれと対にし，見落とした数式のほうが特徴量の値が高い対の割合を求めた．値が同じ対は，0.5個と数えた．ケースで平均したこの割合は，潜在意味類似度で\RescueLatent{}，テキスト類似度で\RescueText{}，特異度で\RescueSpec{}，I/O Jaccard で\RescueJac{}であり，どれも0.5の付近かそれ以下であった．
 
-ここから，2つのことが分かる．第一に，20式という上限が，見落としの一因である．提示する数式の数を，クエリごとに，クエリ変数だけを含む数式の数と20のうち大きいほうにしていれば，TRACE が提示する数式は，Setting A のテスト用ケースのすべての正解数式を含み，Setting B では，見落とした\NMissedTwentyB{}個のうち\NMissedExtendedB{}個を除くすべてを含んでいた．このとき提示する数式の数は，Setting A では中央値が\LenExtendedMedianA{}式，最大が\LenExtendedMaxA{}式である．第二に，20式の中で見落としをなくすには，現在の特徴量にない情報が必要である．たとえば，数式がどの変数を決めるかという情報があれば，同じ変数を持つ数式を区別できる．
+ここから，2つのことが分かる．第一に，20式という上限が，見落としの一因である．提示する数式の数を，クエリごとに，クエリ変数だけを含む数式の数と20のうち大きいほうにしていれば，TRACE が提示する数式は，Setting A のテスト用ケースのすべての正解数式を含み，Setting B では，見落とした\NMissedTwentyB{}個のうち\NMissedExtendedB{}個を除くすべてを含んでいた．このとき提示する数式の数は，Setting A では中央値が\LenExtendedMedianA{}式，最大が\LenExtendedMaxA{}式であった．第二に，20式の中で見落としをなくすには，現在の特徴量にない情報が必要である．たとえば，数式がどの変数を決めるかという情報があれば，同じ変数を持つ数式を区別できる．
 
 \subsection{TRACE が LLM を上回る理由}\label{sec:strengths}
 
-TRACE の上位20式と LLM の回答では，含まれる数式の内訳が異なる．Setting A のテスト用ケースでは，静的再ランキングの上位20式は，平均で，正解数式\CompCorrectAProp{}個，クエリ変数だけを含む不正解の数式\CompCoveredAProp{}個，クエリにない変数を含む数式\CompOutsideAProp{}個から成る．Opus 5.5 の回答では，それぞれ\CompCorrectAOpus{}個，\CompCoveredAOpus{}個，\CompOutsideAOpus{}個であり，Haiku 5.5 の回答では，クエリにない変数を含む数式が\CompOutsideAHaiku{}個である．
+TRACE の上位20式と LLM の回答では，含まれる数式の内訳が異なった．Setting A のテスト用ケースでは，静的再ランキングの上位20式は，平均で，正解数式\CompCorrectAProp{}個，クエリ変数だけを含む不正解の数式\CompCoveredAProp{}個，クエリにない変数を含む数式\CompOutsideAProp{}個から成っていた．Opus 5.5 の回答では，それぞれ\CompCorrectAOpus{}個，\CompCoveredAOpus{}個，\CompOutsideAOpus{}個であり，Haiku 5.5 の回答では，クエリにない変数を含む数式が\CompOutsideAHaiku{}個であった．
 
-2つの LLM のうち精度の高い Opus 5.5 との差は，3つの違いで説明できる．1つ目は，提示する数式の内訳である．Opus 5.5 が返した数式の大半は，クエリにない変数を含んでいた．本ベンチマークでは，このような数式が正解数式になりうるケースは，\NCases{}件のうち\NWithIntermediate{}件である．LLM への指示には，\ref{sec:formulation}節の要件を記した．この要件は中間変数を許す．一方，ベンチマークのクエリが変数をほとんど省かないことは，指示に記していない．再ランキングのモデルは，この規則性を訓練用ケースから学習した．そのため，Opus 5.5 は，TRACE が正解数式を1つも見落とさなかった場合，すなわち，正解数式が1つの場合（表\ref{tab:byk}）と，クエリ変数だけを含む数式が20個以下の場合（\ref{sec:whynot}節）でも，正解数式を見落とした．どちらの場合も，ベースラインのほうが Opus 5.5 より精度が高かった．2つ目は，数式1つあたりの情報量である．入力の上限のため，各数式について LLM に与えたのは，ID，表現，ドメインラベルだけであった（\ref{sec:compared}節）．したがって，LLM は変数を数式の表現から読み取ったのに対し，TRACE は，記録された変数記号と文脈テキストを読む．3つ目は，再現性である．TRACE と異なり，LLM の回答は実行のたびに変わり，指示どおり20個の ID を列挙しない回答もあった（\ref{sec:llmresults}節）．
+2つの LLM のうち精度の高い Opus 5.5 との差は，3つの違いで説明できる．1つ目は，提示する数式の内訳である．Opus 5.5 が返した数式の大半は，クエリにない変数を含んでいた．本ベンチマークでは，このような数式が正解数式になりうるケースは，\NCases{}件のうち\NWithIntermediate{}件である．LLM への指示には，\ref{sec:formulation}節の要件を記した．この要件は中間変数を許す．一方，ベンチマークのクエリが変数をほとんど省かないことは，指示に記していない．再ランキングのモデルは，この規則性を訓練用ケースから学習した．そのため，Opus 5.5 は，TRACE が正解数式を1つも見落とさなかった場合，すなわち，正解数式が1つの場合（表\ref{tab:byk}）と，クエリ変数だけを含む数式が20個以下の場合（\ref{sec:whynot}節）でも，正解数式を見落とした．どちらの場合も，ベースラインのほうが Opus 5.5 より精度が高かった．2つ目は，数式1つあたりの情報量である．入力の上限のため，各数式について LLM に与えたのは，ID，表現，ドメインラベルだけであった（\ref{sec:compared}節）．したがって，LLM は変数を数式の表現から読み取ったのに対し，TRACE は，記録された変数記号と文脈テキストを用いた．3つ目は，再現性である．TRACE と異なり，LLM の回答は実行のたびに変わり，指示どおり20個の ID を列挙しない回答もあった（\ref{sec:llmresults}節）．
 
 \subsection{LLM が優位なケース}\label{sec:llmbetter}
 
-ケースごとに，Opus 5.5 の3回の実行の Recall@20 の平均と，そのケースがテスト用ケースになる分割における静的再ランキングの Recall@20 の平均を比べた．Setting A の異なるテスト用ケース\NDistinctA{}件のうち，Opus 5.5 のほうが高いケースは\NOpusWinRec{}件（\ShareOpusWinRec{}\%），等しいケースは\NOpusTieRec{}件，低いケースは\NOpusLossRec{}件であった．MAP@20 では，高いケースが\NOpusWinMap{}件，低いケースが\NOpusLossMap{}件であった．\NOpusWinRec{}件はすべて合成ケースであり，そのうち\NOpusWinSevenPlus{}件は，正解数式が7つ以上である．
+ケースごとに，Opus 5.5 の3回の実行の Recall@20 の平均と，そのケースがテスト用ケースになる分割における静的再ランキングの Recall@20 の平均を比べた．Setting A の異なるテスト用ケース\NDistinctA{}件のうち，Opus 5.5 のほうが高いケースは\NOpusWinRec{}件（\ShareOpusWinRec{}\%），等しいケースは\NOpusTieRec{}件，低いケースは\NOpusLossRec{}件であった．MAP@20 では，高いケースが\NOpusWinMap{}件，低いケースが\NOpusLossMap{}件であった．\NOpusWinRec{}件はすべて合成ケースであり，そのうち\NOpusWinSevenPlus{}件は，正解数式が7つ以上であった．
 
-Opus 5.5 のほうが高い\NOpusWinRec{}件の中で，Opus 5.5 が3回の実行のうち2回以上で上位20式に入れ，静的再ランキングが半数未満の分割でしか入れなかった正解数式は，\NOnlyOpusEq{}個であった．逆に，静的再ランキングが入れて Opus 5.5 が入れなかった正解数式は，\NOnlyPropEq{}個であった．この\NOnlyOpusEq{}個の数式は，両手法が入れた\NBothEq{}個の数式と比べて，クエリ変数との重複が小さく，説明文との類似度が低く，変数が少なく，第1段階の順位が低い．I/O Jaccard の平均は\JacOnlyOpus{}と\JacBoth{}，テキスト類似度の平均は\TextOnlyOpus{}と\TextBoth{}，変数の数の平均は\VarsOnlyOpus{}個と\VarsBoth{}個，第1段階の順位の中央値は\RankOnlyOpus{}位と\RankBoth{}位である．いずれも，前の値が Opus 5.5 だけが入れた数式，後の値が両手法が入れた数式の値である．Opus 5.5 だけが入れた数式の例として，収支式の定常状態の形である，混合槽の $0 = w_1 x_1 + w_2 x_2 - w x$ や，エンタルピーの定義式 $\hat{H} = C (T - T_{\mathrm{ref}})$ がある．
+Opus 5.5 のほうが高い\NOpusWinRec{}件の中で，Opus 5.5 が3回の実行のうち2回以上で上位20式に入れ，静的再ランキングが半数未満の分割でしか入れなかった正解数式は，\NOnlyOpusEq{}個であった．逆に，静的再ランキングが入れて Opus 5.5 が入れなかった正解数式は，\NOnlyPropEq{}個であった．この\NOnlyOpusEq{}個の数式は，両手法が入れた\NBothEq{}個の数式と比べて，クエリ変数との重複が小さく，説明文との類似度が低く，変数が少なく，第1段階の順位が低かった．I/O Jaccard の平均は\JacOnlyOpus{}と\JacBoth{}，テキスト類似度の平均は\TextOnlyOpus{}と\TextBoth{}，変数の数の平均は\VarsOnlyOpus{}個と\VarsBoth{}個，第1段階の順位の中央値は\RankOnlyOpus{}位と\RankBoth{}位であった．いずれも，前の値が Opus 5.5 だけが入れた数式，後の値が両手法が入れた数式の値である．Opus 5.5 だけが入れた数式の例として，収支式の定常状態の形である，混合槽の $0 = w_1 x_1 + w_2 x_2 - w x$ や，エンタルピーの定義式 $\hat{H} = C (T - T_{\mathrm{ref}})$ がある．
 
-Cross-source ケースでも，MAP@20 に同じ傾向が見られる．Cross-source ケースを，ケースの正解数式の I/O Jaccard の最小値によって3等分した．静的再ランキングの MAP@20 は，最小値の大きい2つのグループの\TerHighProp{}と\TerMidProp{}から，最小値の最も小さいグループの\TerLowProp{}に下がる．一方，Opus 5.5 の MAP@20 は，\TerOpusMin{}から\TerOpusMax{}の範囲にとどまる．Opus 5.5 の MAP@20 のほうが高いケースは，最小値の最も小さいグループで\TerLowWin{}\%であり，ほかの2つのグループでは\TerMidWin{}\%と\TerHighWin{}\%である．Opus 5.5 の MAP@20 のほうが高い Cross-source ケースでは，Opus 5.5 の回答の\RankOneCrossOpus{}\%で1位の数式が正解数式であったのに対し，静的再ランキングでは\RankOneCrossProp{}\%であった．
+Cross-source ケースでも，MAP@20 に同じ傾向が見られた．Cross-source ケースを，ケースの正解数式の I/O Jaccard の最小値によって3等分した．静的再ランキングの MAP@20 は，最小値の大きい2つのグループの\TerHighProp{}と\TerMidProp{}から，最小値の最も小さいグループの\TerLowProp{}に下がった．一方，Opus 5.5 の MAP@20 は，\TerOpusMin{}から\TerOpusMax{}の範囲にとどまった．Opus 5.5 の MAP@20 のほうが高いケースは，最小値の最も小さいグループで\TerLowWin{}\%であり，ほかの2つのグループでは\TerMidWin{}\%と\TerHighWin{}\%であった．Opus 5.5 の MAP@20 のほうが高い Cross-source ケースでは，Opus 5.5 の回答の\RankOneCrossOpus{}\%で1位の数式が正解数式であったのに対し，静的再ランキングでは\RankOneCrossProp{}\%であった．
 
-このように，Opus 5.5 のほうが精度の高いケースは，正解数式の I/O Jaccard が低いケースに多い．\NOpusWinRec{}件は，定義式や定常状態の式のように I/O Jaccard とテキスト類似度が低い正解数式を，LLM が意味的推論で拾ったケースである．正解数式が4つ以上のケースでは，Opus 5.5 は，訓練用ケースを使わずにベースラインも上回った．したがって，この比較は，ハイブリッド化の可能性を示している．TRACE の候補を LLM で再ランキングまたは補完すれば，LLM はデータベース全体ではなく短いプロンプトを1つ読むだけで済み，このような数式を拾える可能性がある．このハイブリッド手法の構築は，今後の課題である（\ref{sec:future}節）．
+このように，Opus 5.5 のほうが精度の高いケースは，正解数式の I/O Jaccard が低いケースに多かった．\NOpusWinRec{}件は，定義式や定常状態の式のように I/O Jaccard とテキスト類似度が低い正解数式を，LLM が意味的推論で拾ったケースである．正解数式が4つ以上のケースでは，Opus 5.5 は，訓練用ケースを使わずにベースラインも上回った．したがって，この比較は，ハイブリッド化の可能性を示している．TRACE の候補を LLM で再ランキングまたは補完すれば，LLM への入力はデータベース全体ではなく短いプロンプト1つで済み，LLM がこのような数式を拾える可能性がある．このハイブリッド手法の構築は，今後の課題である（\ref{sec:future}節）．
 
-これらの違いは，2つの手法の使い分けを示唆する．TRACE は，正解が既知のケースがあれば，大規模なデータベース，複数のソースや多数の数式を用いるモデル，繰り返しのクエリに適している．同じクエリには同じランキングを返し，外部のサービスを呼び出さず，数分で学習できるからである．LLM は，そのようなケースのない分野に適しているが，費用がかかる．Opus 5.5 の1回の回答の費用は，平均\CostPerCallOpus{}米ドルである．また，本研究のデータベースより大きなデータベースは，そのままでは入力の上限に収まらない（\ref{sec:hyper}節）．この比較は，同じ開発元の2つのモデル，1ケースあたり3回の実行，データベースの1通りの与え方に限られる．数式1つあたりの情報を増やした場合や，クエリの作り方を指示に記した場合に LLM の精度がどう変わるかを調べることは，今後の課題である（\ref{sec:future}節）．
+これらの違いは，2つの手法の使い分けを示唆する．TRACE は，正解が既知のケースがあれば，大規模なデータベース，複数のソースや多数の数式を用いるモデル，繰り返しのクエリに適している．同じクエリには同じランキングを返し，外部のサービスを呼び出さず，数分で学習できるからである．LLM は，そのようなケースのない分野に適しているが，費用がかかる．Opus 5.5 の1回の回答の費用は，平均\CostPerCallOpus{}米ドルであった．また，本研究のデータベースより大きなデータベースは，そのままでは入力の上限に収まらない（\ref{sec:hyper}節）．この比較は，同じ開発元の2つのモデル，1ケースあたり3回の実行，データベースの1通りの与え方に限られる．数式1つあたりの情報を増やした場合や，クエリの作り方を指示に記した場合に LLM の精度がどう変わるかを調べることは，今後の課題である（\ref{sec:future}節）．
 
 \subsection{候補数と提示する数式の数}\label{sec:nonediscussion}
 
-$N_1$ を決める規則（\ref{sec:hyper}節）は，すべての分割で $N_1 = \NOne$ を与え，このとき，候補はテスト用ケースのすべての正解数式も含んでいた．全\NCases{}件のケースでは，第1段階の順位付けは，すべての正解数式を上位\NOneAllGt{}式以内に置く（図\ref{fig:n1}）．$N_1$ を小さくすると，第1段階の順位が最も低い正解数式が失われ，大きくしても，不正解の候補が増えるだけである．候補の中では，I/O Jaccard だけで，正解数式を，無作為に選んだ不正解の数式より上位に置ける確率が\AucCandIoJac{}である（表\ref{tab:auc}）．したがって，無作為に選んだ不正解の候補の大半は，I/O Jaccard だけで正解の候補と区別できる．これは，すべての分割でハードネガティブサンプリングが採用されたことと整合する．$N_1$ を決める規則は，未知のケースですべての正解数式が候補に入ることを保証しない．また，規則が与える $N_1$ は，データベースが大きくなると増える可能性がある．
+$N_1$ を決める規則（\ref{sec:hyper}節）は，すべての分割で $N_1 = \NOne$ を与え，このとき，候補はテスト用ケースのすべての正解数式も含んでいた．全\NCases{}件のケースでは，第1段階の順位付けは，すべての正解数式を上位\NOneAllGt{}式以内に置いた（図\ref{fig:n1}）．$N_1$ を小さくすると，第1段階の順位が最も低い正解数式が失われ，大きくしても，候補に加わるのは不正解の数式だけである．第1段階の候補内では，I/O Jaccard だけで，正解数式を，無作為に選んだ不正解の数式より上位に置ける確率が\AucCandIoJac{}であった（表\ref{tab:auc}）．したがって，無作為に選んだ不正解の候補の大半は，I/O Jaccard だけで正解の候補と区別できる．これは，すべての分割でハードネガティブサンプリングが採用されたことと整合する．$N_1$ を決める規則は，未知のケースですべての正解数式が候補に入ることを保証しない．また，規則が与える $N_1$ は，データベースが大きくなると増える可能性がある．
 
 別のデータベースでは，$N_1$ と $N_2$ を改めて決める必要がある．そのデータベースに正解が既知のケースがあれば，$N_1$ は上の規則で決まる．なければ，計算時間が許す範囲で大きく設定すればよい．$N_1$ を大きくしても，増えるのは計算時間だけだからである．$N_2$ は，技術者が数式を読む労力と，所望のモデルの数式が提示されないリスクのトレードオフで決まる．$N_2$ は，想定される最大のモデルの数式数（本ベンチマークでは\MaxKSynth{}）を上回るべきであり，クエリ変数だけを含む数式の数に応じて大きくすべきである．この数は，順位付けの前に，クエリごとに数えられる．提示する数式の数を，この数と20のうち大きいほうにしていれば，提示する数式は，Setting A のテスト用ケースのすべての正解数式を含んでいた（\ref{sec:whynot}節）．
 
@@ -288,7 +288,7 @@ $N_1$ を決める規則（\ref{sec:hyper}節）は，すべての分割で $N_1
 \end{table}
 
 \paragraph{記号による変数の照合}\label{sec:symbols}
-手法は，変数を記号だけで照合し，定義文を無視するので，1つの記号が表す複数の量を区別できない．たとえば，反応速度定数と熱伝導率は，同じ記号 $k$ を共有する（\ref{sec:db}節）．評価に用いた\NCases{}個の正解集合のうち\NSymbolCases{}個では，2つ以上の正解数式に現れる記号の定義文が，数式によって異なる．その多くは言い換えであるが，Opus 5.5 による定義文の比較では，\NMeaningCases{}件で，入力変数または出力変数の記号が数式によって異なる量を表すという混同が確認された．標本のケースでは，これらの判定を見ていない別の LLM の判定が，2つ以上の正解数式に同じ記号が現れる\NCheckThreeApplicable{}件のうち\NCheckFlagAgree{}件で一致した（\appref{app:check}）．変数を記号で照合するので，測定した精度は，クエリの表記にも依存する．どのケースも入力変数と出力変数を正解数式の記号から取っているので，実験が扱ったのは，正解と同じ表記のクエリだけである．変数重複の6個の特徴量が精度の大部分を決めるので（\ref{sec:nullresult}節），別の表記で書かれたクエリでは，これらの特徴量が，クエリ変数と数式の変数の重複を測れなくなる．対策として，2つの定義文が同じ量を指すかの判定 \cite{ProcessBERT} を取り入れることが考えられる．これは今後の課題である（\ref{sec:future}節）．
+手法は，変数を記号だけで照合し，定義文を無視するので，1つの記号が表す複数の量を区別できない．たとえば，反応速度定数と熱伝導率は，同じ記号 $k$ を共有する（\ref{sec:db}節）．評価に用いた\NCases{}個の正解集合のうち\NSymbolCases{}個では，2つ以上の正解数式に現れる記号の定義文が，数式によって異なる．その多くは言い換えであるが，Opus 5.5 による定義文の比較では，\NMeaningCases{}件で，入力変数または出力変数の記号が数式によって異なる量を表すという混同が確認された．標本のケースでは，これらの判定を入力に含めなかった別の LLM の判定が，2つ以上の正解数式に同じ記号が現れる\NCheckThreeApplicable{}件のうち\NCheckFlagAgree{}件で一致した（\appref{app:check}）．変数を記号で照合するので，測定した精度は，クエリの表記にも依存する．どのケースも入力変数と出力変数を正解数式の記号から取っているので，実験が扱ったのは，正解と同じ表記のクエリだけである．変数重複の6個の特徴量が精度の大部分を決めるので（\ref{sec:nullresult}節），別の表記で書かれたクエリでは，これらの特徴量が，クエリ変数と数式の変数の重複を測れなくなる．対策として，2つの定義文が同じ量を指すかの判定 \cite{ProcessBERT} を取り入れることが考えられる．これは今後の課題である（\ref{sec:future}節）．
 
 \paragraph{ベンチマークのクエリ}
 \NCases{}件のうち\NReqThreeTrivial{}件では，クエリが正解集合のすべての変数を列挙しており，そのため，すべての正解数式の特異度が1になる（\ref{sec:mechanism}節）．図\ref{fig:overview}の例のように，クエリがモデルの中間変数を省いているケースは，残りの\NWithIntermediate{}件である．そのようなクエリで同じ向上が得られるとは限らない（\ref{sec:whybase}節）．

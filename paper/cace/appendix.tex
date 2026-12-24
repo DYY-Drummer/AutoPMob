@@ -1,6 +1,9 @@
 % Appendices. Table rows under generated/ and all numbers come from make_numbers.py; do not edit them by hand.
 % The prompts are copied verbatim from the scripts that ran them (see the note at each prompt).
+% Each appendix is wrapped in \AppendixPart{name}\ifShowAppendixPart ... \fi (macros.tex), so that a document
+% can typeset the appendices in its own order. The manuscript typesets all of them in the order of this file.
 
+\AppendixPart{hyper}\ifShowAppendixPart
 \FloatBarrier
 \section{Hyperparameters}\label{app:hyper}
 
@@ -42,6 +45,9 @@ Random seeds & \Seeds \\
 \end{tabular}
 \end{table}
 
+\fi
+
+\AppendixPart{weights}\ifShowAppendixPart
 \FloatBarrier
 \section{Weights of the baseline and of the first stage}\label{app:weights}
 
@@ -103,6 +109,9 @@ Setting & Weights & Incorrect candidates & $N_1$ & Recall@20 & Recall@20 & MAP \
 \end{tabular}
 \end{table}
 
+\fi
+
+\AppendixPart{bucket}\ifShowAppendixPart
 \FloatBarrier
 \section{Results by case characteristics}\label{app:bucket}
 
@@ -135,6 +144,9 @@ learned greedy selection.}
 
 \ifthesis\else\movedfloat{fig_greedy}\fi
 
+\fi
+
+\AppendixPart{n1}\ifShowAppendixPart
 \FloatBarrier
 \section{Number of first-stage candidates}\label{app:n1}
 
@@ -166,6 +178,9 @@ time of one run of training and evaluation, with six runs in parallel.}
 \end{tabular}
 \end{table}
 
+\fi
+
+\AppendixPart{collection}\ifShowAppendixPart
 \FloatBarrier
 \section{Literature collection}\label{app:collection}
 
@@ -196,6 +211,7 @@ extracted from them. The searches yielded \NSearchPdf{} PDF files, of which \NOp
 contributed equations to the database, \NPerFieldMin{} to \NPerFieldMax{} per field. Nobody screened
 the files by hand, so some have little to do with physical models: a review of the theory of star
 formation, for instance, entered the field of chemical engineering fundamentals.
+\ifthesis \ref{app:papers} lists the collected PDF files.\fi
 
 \begingroup
 \tightrows\footnotesize
@@ -221,6 +237,9 @@ Field & Search term & O & F1 & F2 & F3 & P & Total & DB \\
 \end{longtable}
 \endgroup
 
+\fi
+
+\AppendixPart{example}\ifShowAppendixPart
 \FloatBarrier
 \section{Example of a synthesized case}\label{app:example}
 
@@ -246,6 +265,9 @@ $t$ from the second equation and $\rho$ from the third. Time $t$ thus becomes an
 temperature profile determines: the program fixes the inputs and outputs by counting variables,
 not by the physical roles of the variables.
 
+\fi
+
+\AppendixPart{split}\ifShowAppendixPart
 \FloatBarrier
 \section{Balance of a stratified split}\label{app:split}
 
@@ -262,6 +284,9 @@ densities; the other panels show fractions of cases.}
 \label{fig:split}
 \end{figure}
 
+\fi
+
+\AppendixPart{overlap}\ifShowAppendixPart
 \FloatBarrier
 \section{Test cases that share a ground-truth equation with a training case}\label{app:overlap}
 
@@ -309,6 +334,9 @@ MAP@20 was \MapTwCrossShareProp{} against \MapTwCrossNoShareProp{} on the cross-
 method scored higher than on all test cases, and \ours{} was again above the others in
 all 10 splits.
 
+\fi
+
+\AppendixPart{check}\ifShowAppendixPart
 \FloatBarrier
 \section{Judgments of an LLM on a sample of cases}\label{app:check}
 
@@ -354,6 +382,9 @@ For criterion~3, the answers can be compared with the earlier judgments of Claud
 two or more ground-truth equations, Opus~5.5 had flagged \NCheckFlagged, and the two LLMs agreed on \NCheckFlagAgree. Both sets of judgments come from LLMs of one vendor, and we report
 no manual check of either.
 
+\fi
+
+\AppendixPart{prompts}\ifShowAppendixPart
 \FloatBarrier
 \section{Prompts}\label{app:prompts}
 
@@ -568,3 +599,4 @@ Output variables: <symbol> ; ...
 
 List the IDs of the database equations for this task.
 \end{Verbatim}
+\fi

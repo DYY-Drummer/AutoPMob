@@ -148,9 +148,9 @@ that every ground-truth equation enters the candidates (\secref{sec:hyper}).
 
 The second stage evaluates each candidate by its three attributes and against the equations already
 at hand. Table~\ref{tab:features} lists its ten features. Seven compare the query with a single
-equation: two read its text and measure the topical closeness of the description ($f_1$, $f_3$),
-one matches its domain label against the description ($f_7$), and four measure how its variable set
-relates to the query variables ($f_2$, $f_4$, $f_5$, $f_6$). The other three are the set-aware features that this
+equation: four measure how its variable set relates to the query variables ($f_1$--$f_4$),
+one matches its domain label against the description ($f_5$), and two read its text and measure
+the topical closeness of the description ($f_6$, $f_7$). The other three are the set-aware features that this
 study introduces. They compare the candidate with a reference set $R$: the top $m$ equations of the first stage in static reranking, and the equations already selected in sequential selection
 (\secref{sec:seq}). A candidate that belongs to $R$ is compared with $R$ without itself.
 
@@ -177,13 +177,13 @@ topical closeness.}
 \toprule
  & Feature & Definition & Group \\
 \midrule
-$f_1$ & Text similarity     & $\cos(\mathrm{tfidf}(c), \mathrm{tfidf}(t_j))$ & topic \\
-$f_2$ & I/O Jaccard         & $J(\mathcal{Q}, V(e_j))$ & variable \\
-$f_3$ & Latent similarity   & $\cos(\mathrm{svd}(c, \mathcal{Q}), \mathrm{svd}(t_j))$ & topic \\
-$f_4$ & Input coverage      & $|\mathcal{I} \cap V(e_j)| / |\mathcal{I}|$ & variable \\
-$f_5$ & Output coverage     & $|\mathcal{O} \cap V(e_j)| / |\mathcal{O}|$ & variable \\
-$f_6$ & Specificity         & $|\mathcal{Q} \cap V(e_j)| / |V(e_j)|$ & variable \\
-$f_7$ & Domain match        & $1$ if $c$ or $\mathrm{dom}(e_j)$ contains the other, else $0$ & topic \\
+$f_1$ & I/O Jaccard         & $J(\mathcal{Q}, V(e_j))$ & variable \\
+$f_2$ & Input coverage      & $|\mathcal{I} \cap V(e_j)| / |\mathcal{I}|$ & variable \\
+$f_3$ & Output coverage     & $|\mathcal{O} \cap V(e_j)| / |\mathcal{O}|$ & variable \\
+$f_4$ & Specificity         & $|\mathcal{Q} \cap V(e_j)| / |V(e_j)|$ & variable \\
+$f_5$ & Domain match        & $1$ if $c$ or $\mathrm{dom}(e_j)$ contains the other, else $0$ & topic \\
+$f_6$ & Text similarity     & $\cos(\mathrm{tfidf}(c), \mathrm{tfidf}(t_j))$ & topic \\
+$f_7$ & Latent similarity   & $\cos(\mathrm{svd}(c, \mathcal{Q}), \mathrm{svd}(t_j))$ & topic \\
 \midrule
 $g_{\mathrm{Comp}}$ & Complementarity  & $|(V(e_j) \cap \mathcal{Q}) \setminus V(R)| / |\mathcal{Q}|$ & variable \\
 $g_{\mathrm{Coh}}$  & Coherence        & $|V(e_j) \cap V(R)| / |V(e_j)|$ & variable \\
@@ -192,11 +192,11 @@ $g_{\mathrm{Dom}}$  & Domain agreement & $|\{e \in R : \mathrm{dom}(e) = \mathrm
 \end{tabular}
 \end{table}
 
-The latent similarity $f_3$ applies latent semantic analysis \citep{LSA}: a truncated
+The latent similarity $f_7$ applies latent semantic analysis \citep{LSA}: a truncated
 singular-value decomposition factorizes the TF-IDF matrix of all equation texts into \SvdDim{}
-dimensions, the query is projected into the same space, and $f_3$ is the cosine similarity there.
+dimensions, the query is projected into the same space, and $f_7$ is the cosine similarity there.
 The similarity grows when two texts contain words that appear in similar texts, even without shared
-words. Unlike $f_1$, the query text of $f_3$ also lists the input and output variable symbols.
+words. Unlike $f_6$, the query text of $f_7$ also lists the input and output variable symbols.
 
 A multilayer perceptron (MLP) with two hidden layers of \Hidden{} units maps the ten features
 $x(q, e)$ of a candidate to a score $f(x(q, e))$. We train it with a pairwise ranking loss
