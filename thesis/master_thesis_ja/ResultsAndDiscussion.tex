@@ -1,6 +1,6 @@
-% Results and Discussion（章の見出しは main.tex に書く）
+% Results and Discussion（章の見出しは main.tex に書く。最後の 2 節は Limitation と Future Work）
 
-本章では，結果を3つに分けて示し，考察する．\ref{sec:comparison}節では，TRACE をベースラインおよび LLM と比較する．\ref{sec:factors}節では，向上をもたらす特徴量を特定し，TRACE がベースラインを上回る理由を説明する．\ref{sec:errors}節では，誤りを分析し，TRACE が正解数式を見落とす理由と，LLM を上回る理由を説明する．
+本章では，結果を3つに分けて示し，考察する．\ref{sec:comparison}節では，TRACE をベースラインおよび LLM と比較する．\ref{sec:factors}節では，向上をもたらす特徴量を特定し，TRACE がベースラインを上回る理由を説明する．\ref{sec:errors}節では，誤りを分析し，TRACE が正解数式を見落とす理由と，LLM を上回る理由を説明する．最後に，\ref{sec:limitations}節で本研究の限界を，\ref{sec:future}節で今後の課題を述べる．
 
 \section{全体比較およびLLMとの比較}\label{sec:comparison}
 
@@ -258,3 +258,50 @@ $N_1$ を決める規則（\ref{sec:hyper}節）は，すべての分割で $N_1
 \caption{第1段階の候補数 $N_1$ と，(a) すべての正解数式が候補に入るケースの割合，(b) 候補被覆率，すなわち正解数式のうち候補に含まれるものの割合．横軸は対数目盛である．第1段階の重みは $(\WText, \WVar)$ である．点線は，付録の表\ref{tab:n1}で比べた $N_1$ の値を，実線は本研究の $N_1 = \NOne$ を示す．全ケースのすべての正解数式が候補に入るのは，$N_1 = \NOneAllGt$ のときである．}
 \label{fig:n1}
 \end{figure}
+
+\section{Limitation}\label{sec:limitations}
+
+本研究の結果には，4つの点で限界がある．データ，変数の照合，クエリ，提示する数式の数である．
+
+\paragraph{LLM とプログラムで構築したデータ}
+データの一部は，LLM が作成した．LLM は，数式を抽出し，生成した数式の組の\NEqRef{}式を書き，Single-source ケースの正解集合を選び，合成ケースと一部の Cross-source ケースの説明文を書いた．これらの説明文の文体は，技術者が書く要求とは異なる可能性がある．
+%<*descriptions>
+どのケースの説明文も，正解集合と同時に，または正解集合が決まったあとに書かれた．問題設定は，所望のモデルがどの数式を含むかが分からない段階で書いた説明文を想定しているが（\ref{sec:formulation}節），そのような説明文での評価は行っていない．
+%</descriptions>
+また，合成ケースの数式，入力変数，出力変数は，プログラムが決めた．これらのデータについて，専門家による全件の検証は行っていない．3つのファミリーの大きさに比例して無作為に選んだ\NCheckCases{}件のケースを，LLM である Claude Fable 5.2 \cite{ClaudeModels} が，4つの基準で判定した（表\ref{tab:check}，\appref{app:check}）．基準1は，正解数式が説明文の求めるモデルを記述しているか，基準2は，出力変数が説明文の求める量であるか，基準3は，2つ以上の正解数式が共有する記号がすべて1つの量を表すか，基準4は，入力変数が与えられたときに数式が出力変数を決めるか，である．基準を満たしたケースは，基準1が\NCheckOneYes{}件，基準2が\NCheckTwoYes{}件，基準3が，そのような記号を持つ\NCheckThreeApplicable{}件のうち\NCheckThreeYes{}件，基準4が\NCheckFourYes{}件であった．4つの基準をすべて満たしたのは\NCheckAllMet{}件だけであり，プログラムで作成した Cross-source ケース\NCheckProgram{}件には，すべてを満たすものがなかった．したがって，正解集合は，\ref{sec:formulation}節の要件が許す数式の集合であり，技術者が妥当性を確かめたモデルではない．報告した精度は，手法がこのような集合をどれだけ再現できるかを測っている．
+
+\begin{table}[tbp]\centering
+\caption{無作為に選んだ\NCheckCases{}件のケースに対する Claude Fable 5.2 の判定．各基準を満たしたケースの数を，その基準が当てはまるケースの数に対して示す．Cross-source ケースは，プログラムで作成したケースと，Claude が書いた組み合わせに由来するケースに分けた．}
+\label{tab:check}
+\tightrows\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setcounter{checkrow}{0}
+\begin{tabular}{@{}J{0.36\linewidth}ccccc@{}}
+\toprule
+\multicolumn{1}{@{}l}{} & & \multicolumn{2}{c}{Cross-source} & & \\
+\cmidrule(lr){3-4}
+\multicolumn{1}{@{}l}{基準} & Single-source & プログラム & Claude & 合成 & 全体 \\
+\midrule
+\rowsfrom{generated/tab_check}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{記号による変数の照合}\label{sec:symbols}
+手法は，変数を記号だけで照合し，定義文を無視するので，1つの記号が表す複数の量を区別できない．たとえば，反応速度定数と熱伝導率は，同じ記号 $k$ を共有する（\ref{sec:db}節）．評価に用いた\NCases{}個の正解集合のうち\NSymbolCases{}個では，2つ以上の正解数式に現れる記号の定義文が，数式によって異なる．その多くは言い換えであるが，Opus 5.5 による定義文の比較では，\NMeaningCases{}件で，入力変数または出力変数の記号が数式によって異なる量を表すという混同が確認された．標本のケースでは，これらの判定を見ていない別の LLM の判定が，2つ以上の正解数式に同じ記号が現れる\NCheckThreeApplicable{}件のうち\NCheckFlagAgree{}件で一致した（\appref{app:check}）．変数を記号で照合するので，測定した精度は，クエリの表記にも依存する．どのケースも入力変数と出力変数を正解数式の記号から取っているので，実験が扱ったのは，正解と同じ表記のクエリだけである．変数重複の6個の特徴量が精度の大部分を決めるので（\ref{sec:nullresult}節），別の表記で書かれたクエリでは，これらの特徴量が，クエリ変数と数式の変数の重複を測れなくなる．対策として，2つの定義文が同じ量を指すかの判定 \cite{ProcessBERT} を取り入れることが考えられる．これは今後の課題である（\ref{sec:future}節）．
+
+\paragraph{ベンチマークのクエリ}
+\NCases{}件のうち\NReqThreeTrivial{}件では，クエリが正解集合のすべての変数を列挙しており，そのため，すべての正解数式の特異度が1になる（\ref{sec:mechanism}節）．図\ref{fig:overview}の例のように，クエリがモデルの中間変数を省いているケースは，残りの\NWithIntermediate{}件である．そのようなクエリで同じ向上が得られるとは限らない（\ref{sec:whybase}節）．
+
+\paragraph{提示する数式の数の固定と，同じ変数を持つ数式}
+実験では，提示する数式の数 $N_2$ を，クエリによらず20に固定した．また，数式の変数をクエリと比べる4個の特徴量は，同じ変数を持つ2つの数式に対して同じ値になるので，TRACE はそのような数式を区別できないことがある（\ref{sec:whynot}節）．
+
+%<*future>
+\section{Future Work}\label{sec:future}
+
+今後の課題を，手法の課題とベンチマークの課題に分けて整理する．
+
+手法の課題は4つある．第一に，TRACE と LLM を組み合わせる．たとえば，TRACE の候補を LLM で再ランキングまたは補完する．その際，LLM に与える数式1つあたりの情報と指示の内容によって，LLM の精度がどう変わるかも調べる（\ref{sec:llmbetter}節）．第二に，2つの変数が同じ量を表すかを，記号ではなく定義文から判定し，別の表記で書かれたクエリにも対応できるようにする（\ref{sec:limitations}節）．第三に，同じ変数を持つ数式を特徴量で区別できるようにする．たとえば，数式がどの変数を決めるかを特徴量として表す（\ref{sec:whynot}節）．第四に，学習型貪欲法の学習方法を検討する．検討するのは，正解数式を参照集合に加える順序と，学習時と推論時の参照集合の違いを埋める方法である（\ref{sec:greedyresults}節）．
+
+ベンチマークの課題は2つある．第一に，モデルの中間変数を省いたクエリを加える（\ref{sec:whybase}節）．第二に，変数だけでは数式を決められないクエリを加え，説明文と文脈テキストの有効性を検証する（\ref{sec:nullresult}節）．そのうえで，Kato and Kano \cite{CombineEq} の数式結合手法と接続し，提示した数式からモデルを組み立て，解き，プラントのデータと比べられるようにする．
+%</future>
