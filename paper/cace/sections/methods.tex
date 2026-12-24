@@ -53,12 +53,12 @@ $e_j$: its \LaTeX{} expression; its variable set $V(e_j)$, with a text that defi
 context text that explains the physical meaning of the equation from the passage around it; its
 source; and a domain label $\mathrm{dom}(e_j)$, a free-text name of the field or process
 (\secref{sec:db}). Two variables are the same only when their symbols match exactly, both
-between the query and an equation and between two equations. The method normalizes no notation, so
-$C_A$ and $C_A(t)$ are different variables, and it does not read the definitions: two variables
+between the query and an equation and between two equations. The method normalizes no notation, so $C_A$ and $C_A(t)$ are different variables, and a query
+must use the symbols of the equations it seeks. Nor does it read the definitions: two variables
 with the same symbol count as one even when their definitions differ.
 
-The method outputs a ranking of the database. It places the equations most likely to be needed for
-the desired model at the top and presents the top 20; the engineer assembles and checks the model
+The method ranks the database, with the equations most likely to be needed for the desired model
+at the top, and presents the top 20; the engineer assembles and checks the model
 from them.
 
 To evaluate the method, each case of the benchmark (\secref{sec:cases}) designates one ground-truth

@@ -42,8 +42,7 @@ $k$, one equation each.}
 This study addresses the step that precedes the combination, which we call equation-set retrieval:
 given a query (a description of the desired model with its input and output variables),
 present the equations likely to serve in the model, drawn from a large equation database built
-from many documents (Fig.~\ref{fig:overview}(b)). The aim is to present equations that are likely to be
-usable, not a finished model; the engineer assembles and checks the model from them.
+from many documents (Fig.~\ref{fig:overview}(b)). The aim is to present equations likely to be usable, not a finished model; the engineer assembles and checks the model from them.
 
 \subsection{Existing methods and their limitations}\label{sec:related}
 
@@ -142,7 +141,10 @@ hyperparameters (the values fixed before training) on the validation cases.
 \ours{} outperforms classical retrieval. Recall@20, the fraction of the ground-truth
 equations among the 20 equations presented, rises from \RecABase{} to \RecAProp{} on all cases and
 from \RecBBase{} to \RecBProp{} on the \NSynth{} cases that a program synthesized, in all 10 splits,
-and the gain grows with the numbers of ground-truth equations and input variables. Ablation (retraining with a growing feature set) and permutation importance (shuffling feature
+and the gain grows with the numbers of ground-truth equations and input variables. Building a
+model takes all of its equations: the 20 presented include every ground-truth equation in
+\PctCompleteAProp\% of the cases, against \PctCompleteABase\% for classical retrieval.
+Ablation (retraining with a growing feature set) and permutation importance (shuffling feature
 values under the trained model) locate the cause in the variables that the
 query and the equations share, not in their topic.
 We also compare the method with LLMs that receive the whole database and select equations without
@@ -155,7 +157,8 @@ This study makes four contributions:
   \item a formulation of equation selection for physical model building as the retrieval of an
     equation set, with a benchmark of \NEq{} equations and \NCases{} cases split by source;
   \item \ours, a two-stage retrieval method with attribute-conditioned evaluation that improves
-    Recall@20 and mean average precision over classical retrieval in every split;
+    Recall@20 and mean average precision over classical retrieval in every split, so that reading
+    20 equations gives the engineer every ground-truth equation in more than nine cases in ten;
   \item an empirical account of the method: which features cause the improvement, where
     sequential selection helps, why topical closeness adds little, and where the remaining errors
     arise;

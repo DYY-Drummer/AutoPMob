@@ -913,6 +913,8 @@ def _results_composition(r: Registry) -> None:
     meths = a["methods"]
     require(meths["baseline"]["complete"]["mean"] < meths["Opus 5.5"]["complete"]["mean"] < meths["proposed"]["complete"]["mean"],
             "complete retrieval is most frequent for the proposed method, then Opus 5.5, then the baseline")
+    require(meths["proposed"]["complete"]["mean"] > 0.9,
+            "the 20 equations of the proposed method hold every ground-truth equation in more than nine cases in ten (Setting A)")
     require(meths["Opus 5.5"]["by_cov"]["within"]["recall"]["mean"] < meths["baseline"]["by_cov"]["within"]["recall"]["mean"],
             "where at most 20 equations hold only query variables, Opus 5.5 is below the baseline")
     # how far the order of a list follows specificity, and what a longer list would hold

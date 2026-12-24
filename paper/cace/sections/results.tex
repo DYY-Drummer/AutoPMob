@@ -399,7 +399,7 @@ average \CompCoveredAProp{} incorrect equations that hold only query variables, 
 ground-truth equations that share few variables with the query, such as definitions and
 steady-state forms.
 
-For one split, that with seed \FirstSeed, we asked whether a feature could have rescued the missed
+For the split with seed \FirstSeed, we asked whether a feature could have rescued the missed
 equations. Its \NErrCases{} test cases hold \NErrGt{} ground-truth equations, of which static
 reranking left \NMissed{} out of its top 20 (Recall@20 of \ErrRecall). The \NSolved{} cases without
 misses average \MeanKSolved{} ground-truth equations and \MeanInSolved{} input variables, against
@@ -435,7 +435,7 @@ the queries of the benchmark almost never omit a variable; the reranker learned 
 from the training cases. Opus~5.5 therefore missed ground-truth equations even where the task is
 easiest, with a single ground-truth equation (Table~\ref{tab:byk}) and with at most 20 equations
 that hold only query variables (\secref{sec:whynot}); in both, the baseline was more
-accurate than it. The second difference is the information per equation. The input limit left room
+accurate. The second difference is the information per equation. The input limit left room
 only for the identifier, the domain label, and the expression of each equation: the database took
 \NDbTokens{} of the one million tokens. The LLM thus read the variables from the expression, whereas
 \ours{} reads the recorded variable symbols and the context texts. The third is
@@ -452,8 +452,7 @@ test case. Of the \NDistinctA{} distinct test cases of Setting~A, Opus~5.5 was h
 it was higher in \NOpusWinMap{} and lower in \NOpusLossMap. All \NOpusWinRec{} cases are synthesized
 cases, and \NOpusWinSevenPlus{} of them have seven or more ground-truth equations.
 
-In the \NOpusWinRec{} cases in
-which Opus~5.5 was higher, it placed \NOnlyOpusEq{} ground-truth equations in the top 20 in at
+In these \NOpusWinRec{} cases, Opus~5.5 placed \NOnlyOpusEq{} ground-truth equations in the top 20 in at
 least two of its three runs that static reranking placed in fewer than half of the splits, and
 static reranking placed \NOnlyPropEq{} that Opus~5.5 did not. The \NOnlyOpusEq{} equations overlap
 less with the query variables than the \NBothEq{} equations that both methods placed (mean I/O

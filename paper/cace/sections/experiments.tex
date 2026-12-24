@@ -30,8 +30,9 @@ distinct variable symbols, and the method matches variables by symbol alone. Of 
 \NSymbolsShared{} symbols that appear in two or more equations, \NSymbolsConflict{} carry
 definitions that differ between equations. Most differences paraphrase one quantity, but some
 symbols name different quantities: $k$ denotes a reaction rate constant, a thermal conductivity,
-and a wavenumber in different equations. The method treats each such symbol as one variable.
-Second, the domain labels are free text written by the LLM, not entries of a fixed
+and a wavenumber in different equations. The method treats each such symbol as one variable. Conversely, it treats the
+several symbols of one quantity, such as $C_p$, $C$, $c_p$, and $C_P$ for heat capacity, as
+different variables. Second, the domain labels are free text written by the LLM, not entries of a fixed
 taxonomy: the equations carry \NLabels{} distinct labels, \ShareLabelsOnce\% of which occur once,
 so two labels rarely agree exactly.
 

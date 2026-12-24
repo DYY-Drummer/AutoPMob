@@ -7,12 +7,13 @@ description of the desired model and its input and output variables, present, fr
 \NEq{} equations drawn mostly from the literature, the 20 equations most likely to serve in the
 model.
 Because an equation that contains a variable other than the inputs and outputs is useful only
-together with an equation that determines that variable, the proposed two-stage method, \ours{} (two-stage equation retrieval with attribute-conditioned evaluation), scores each
+with an equation that determines that variable, the proposed two-stage method, \ours{} (two-stage equation retrieval with attribute-conditioned evaluation), scores each
 candidate by its relation to other equations as well as by its relevance to the query.
 
 On \NCases{} cases split by source, the method raised Recall@20 over a classical retrieval baseline
 from \RecABase{} to \RecAProp{} and MAP from \MapABase{} to \MapAProp, in all 10 splits, and its
-lead grew with the numbers of ground-truth equations and input variables. Ablation and permutation
+lead grew with the numbers of ground-truth equations and input variables. The share of cases whose
+top 20 held every ground-truth equation rose from \PctCompleteABase\% to \PctCompleteAProp\%. Ablation and permutation
 importance agree on the cause: the features that read the variables shared by the query and the
 equations decide most of the accuracy, the set-aware features raise the ground-truth equations
 within the top 20, and the features that read topical closeness add little. The method missed
@@ -56,9 +57,8 @@ cases, in which an input or output symbol denotes different quantities in differ
 On a sample of cases, a second LLM, which
 had not seen these judgments, agreed with them in \NCheckFlagAgree{} of the \NCheckThreeApplicable{} cases that
 hold a symbol in two or more ground-truth equations (\ref{app:check}).
-Matching by symbol also ties the measured accuracy to the notation of the queries: every case takes
-its input and output variables from the symbols of its ground-truth equations, so the experiments
-cover only queries that share the notation of the ground truth. Because the six variable-overlap
+Moreover, every query shares the notation of its ground truth (\secref{sec:cases}), so the
+measured accuracy holds only for such queries. Because the six variable-overlap
 features decide most of the accuracy (\secref{sec:mechanism}), a query written in another
 notation would lose the evidence on which the method relies. Judging whether two definitions name
 the same quantity \citep{ProcessBERT} is the natural remedy and remains future work.
